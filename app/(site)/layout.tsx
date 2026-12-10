@@ -41,7 +41,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
             <div className="space-y-2">
               <p className="font-semibold text-navy">Informasi</p>
               <Link href="/cara-kerja" className="block text-muted hover:text-primary">Cara kerja</Link>
-              <Link href="/riwayat" className="block text-muted hover:text-primary">Riwayat aktivitas</Link>
+              <Link href="/privasi" className="block text-muted hover:text-primary">Kebijakan privasi</Link>
+              <Link href="/syarat" className="block text-muted hover:text-primary">Syarat layanan</Link>
               <Link href="/login" className="block text-muted hover:text-primary">Masuk akun</Link>
             </div>
           </div>
