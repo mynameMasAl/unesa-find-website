@@ -16,9 +16,6 @@ export const metadata: Metadata = {
   },
   description:
     "Satu tempat resmi untuk mencari, melaporkan, dan mengembalikan barang hilang di lingkungan kampus UNESA.",
-  icons: {
-    icon: "/favicon.svg",
-  },
 };
 
 export const viewport: Viewport = {

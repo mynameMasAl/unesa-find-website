@@ -9,6 +9,8 @@ Aplikasi web resmi (prototipe production-ready) untuk melaporkan, mencari, mengk
 
 > Data pada seed demo adalah simulasi. Aplikasi **tidak** terhubung ke SSO UNESA yang sebenarnya; autentikasi memakai Supabase Auth (email kampus + Google OAuth) dengan antarmuka bergaya SSO. Integrasi OIDC/SAML dapat ditambahkan saat kredensial IdP kampus tersedia.
 
+Lambang UNESA yang dipakai di antarmuka bersumber dari Wikimedia Commons dengan lisensi CC BY-SA 4.0; detail ada di `public/images/brand/ATTRIBUTION.md`. Lambang dan merek UNESA tetap milik Universitas Negeri Surabaya.
+
 ## Fitur
 
 - **Civitas:** beranda, katalog dengan pencarian/filter, detail barang, wizard lapor hilang/temuan 3 langkah, unggah foto, klaim dengan bukti privat, rekomendasi kecocokan, riwayat, notifikasi.

@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Logo({
@@ -13,31 +12,31 @@ export function Logo({
 }) {
   return (
     <Link href="/" className={cn("group flex items-center gap-2.5", className)}>
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-full">
-        <Search
-          className={cn("h-8 w-8 -rotate-12", light ? "text-accent" : "text-primary")}
-          strokeWidth={2.4}
-        />
-        <span className="absolute bottom-1 right-0.5 h-2 w-2 rounded-full bg-accent ring-2 ring-white/80 group-hover:scale-110 transition-transform" />
-      </span>
-      <span className="flex flex-col leading-none">
-        <span
-          className={cn(
-            "text-[11px] font-bold tracking-[0.08em]",
-            light ? "text-accent" : "text-primary",
-          )}
-        >
-          UNESA
-        </span>
-        <span
-          className={cn(
-            "mt-0.5 text-[16px] font-bold tracking-tight",
-            light ? "text-white" : "text-navy",
-          )}
-        >
-          Find &amp; Return
-        </span>
-        {!compact ? <span className="sr-only">UNESA Find &amp; Return</span> : null}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/brand/unesa-logo.png"
+        alt="Lambang Universitas Negeri Surabaya"
+        width={39}
+        height={43}
+        className={cn(
+          "w-auto shrink-0 object-contain transition-transform group-hover:scale-[1.03]",
+          compact ? "h-9" : "h-11",
+        )}
+      />
+      <span
+        className={cn(
+          "h-7 w-px shrink-0",
+          light ? "bg-white/20" : "bg-line",
+        )}
+        aria-hidden
+      />
+      <span
+        className={cn(
+          "whitespace-nowrap text-[15px] font-bold leading-none tracking-tight sm:text-[16px]",
+          light ? "text-white" : "text-navy",
+        )}
+      >
+        Find &amp; Return
       </span>
     </Link>
   );
