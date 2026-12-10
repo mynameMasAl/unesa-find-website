@@ -95,8 +95,14 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
    - Site URL: `https://<domain-vercel>`
    - Redirect URLs: `https://<domain-vercel>/auth/callback`
    - Untuk preview Vercel, tambahkan juga domain preview yang dipakai.
-4. **Authentication → Providers**: aktifkan Email (wajib) dan Google (opsional). Untuk Google, isi Client ID/Secret dari Google Cloud Console dan redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`. Setelah provider Google aktif, tambahkan env Vercel `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true` lalu redeploy. Tanpa flag itu, tombol Google disembunyikan agar tidak menampilkan error `provider is not enabled`.
-   - Project production saat ini: `awfxptbeyhkoxownqfeq` → redirect Google: `https://awfxptbeyhkoxownqfeq.supabase.co/auth/v1/callback`.
+4. **Authentication → Providers**: aktifkan Email (wajib) dan Google (opsional). Isi Client ID/Secret dari Google Cloud Console. Untuk login Google, aplikasi memakai **Google Identity Services** (`signInWithIdToken`), jadi pengguna tidak diarahkan ke domain `*.supabase.co`; pastikan **Authorized JavaScript origins** di Google Cloud berisi domain aplikasi (mis. `https://unesa-find-website.vercel.app`).
+   - Env Vercel yang diperlukan:
+     ```env
+     NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true
+     NEXT_PUBLIC_GOOGLE_CLIENT_ID=<client-id>.apps.googleusercontent.com
+     ```
+   - Redirect URI Supabase tetap disimpan untuk alur email/redirect: `https://awfxptbeyhkoxownqfeq.supabase.co/auth/v1/callback`.
+   - Project production saat ini: `awfxptbeyhkoxownqfeq`.
 5. Ambil `Project URL` dan `anon public key` dari **Project Settings → API**.
 6. Buat akun admin pertama: daftar lewat `/daftar` dengan email kampus, lalu:
    ```sql
