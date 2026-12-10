@@ -18,6 +18,8 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
   const [ssoLoading, setSsoLoading] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+  const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === "true";
+  const showDemoAccounts = process.env.NEXT_PUBLIC_SHOW_DEMO_ACCOUNTS === "true";
 
   async function handleGoogle() {
     setSsoLoading(true);
@@ -137,54 +139,60 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
         </Link>
       </p>
 
-      <div className="my-6 flex items-center gap-3 text-[11px] text-muted">
-        <span className="h-px flex-1 bg-line" />
-        atau
-        <span className="h-px flex-1 bg-line" />
-      </div>
+      {googleEnabled ? (
+        <>
+          <div className="my-6 flex items-center gap-3 text-[11px] text-muted">
+            <span className="h-px flex-1 bg-line" />
+            atau
+            <span className="h-px flex-1 bg-line" />
+          </div>
 
-      <button
-        type="button"
-        onClick={handleGoogle}
-        disabled={ssoLoading}
-        className={buttonStyles({ variant: "outline", size: "lg", className: "w-full" })}
-      >
-        {ssoLoading ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
-            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z" />
-            <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.1-4 1.1-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1A12 12 0 0 0 12 24Z" />
-            <path fill="#FBBC05" d="M5.4 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.4a12 12 0 0 0 0 10.8l4-3.1Z" />
-            <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8Z" />
-          </svg>
-        )}
-        Sign in with Google
-      </button>
+          <button
+            type="button"
+            onClick={handleGoogle}
+            disabled={ssoLoading}
+            className={buttonStyles({ variant: "outline", size: "lg", className: "w-full" })}
+          >
+            {ssoLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
+                <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z" />
+                <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.1-4 1.1-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1A12 12 0 0 0 12 24Z" />
+                <path fill="#FBBC05" d="M5.4 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.4a12 12 0 0 0 0 10.8l4-3.1Z" />
+                <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8Z" />
+              </svg>
+            )}
+            Sign in with Google
+          </button>
+        </>
+      ) : null}
 
-      <div className="mt-6 rounded-xl border border-dashed border-line bg-bg p-3">
-        <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-muted">
-          <ShieldCheck className="h-3.5 w-3.5" /> AKUN DEMO SIMULASI
+      {showDemoAccounts ? (
+        <div className="mt-6 rounded-xl border border-dashed border-line bg-bg p-3">
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold text-muted">
+            <ShieldCheck className="h-3.5 w-3.5" /> AKUN DEMO SIMULASI
+          </div>
+          <div className="grid gap-1.5 sm:grid-cols-3">
+            {DEMO_ACCOUNTS.map((account) => (
+              <button
+                key={account.email}
+                type="button"
+                onClick={() => {
+                  setEmail(account.email);
+                  setPassword(account.password);
+                  router.refresh();
+                }}
+                className="rounded-lg border border-line bg-white px-2 py-2 text-left text-[11px] transition hover:border-primary/40 hover:bg-blueLight"
+              >
+                <span className="block font-semibold text-navy">{account.label}</span>
+                <span className="block truncate text-[10px] text-muted">{account.email}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-2 text-[10px] text-muted">Kata sandi semua akun demo: Demo123!</p>
         </div>
-        <div className="grid gap-1.5 sm:grid-cols-3">
-          {DEMO_ACCOUNTS.map((account) => (
-            <button
-              key={account.email}
-              type="button"
-              onClick={() => {
-                setEmail(account.email);
-                setPassword(account.password);
-                router.refresh();
-              }}
-              className="rounded-lg border border-line bg-white px-2 py-2 text-left text-[11px] transition hover:border-primary/40 hover:bg-blueLight"
-            >
-              <span className="block font-semibold text-navy">{account.label}</span>
-              <span className="block truncate text-[10px] text-muted">{account.email}</span>
-            </button>
-          ))}
-        </div>
-        <p className="mt-2 text-[10px] text-muted">Kata sandi semua akun demo: Demo123!</p>
-      </div>
+      ) : null}
     </div>
   );
 }

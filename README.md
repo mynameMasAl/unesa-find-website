@@ -94,7 +94,8 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3000
    - Site URL: `https://<domain-vercel>`
    - Redirect URLs: `https://<domain-vercel>/auth/callback`
    - Untuk preview Vercel, tambahkan juga domain preview yang dipakai.
-4. **Authentication → Providers**: aktifkan Email (wajib) dan Google (opsional). Untuk Google, isi Client ID/Secret dari Google Cloud Console dan redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
+4. **Authentication → Providers**: aktifkan Email (wajib) dan Google (opsional). Untuk Google, isi Client ID/Secret dari Google Cloud Console dan redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`. Setelah provider Google aktif, tambahkan env Vercel `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true` lalu redeploy. Tanpa flag itu, tombol Google disembunyikan agar tidak menampilkan error `provider is not enabled`.
+   - Project production saat ini: `awfxptbeyhkoxownqfeq` → redirect Google: `https://awfxptbeyhkoxownqfeq.supabase.co/auth/v1/callback`.
 5. Ambil `Project URL` dan `anon public key` dari **Project Settings → API**.
 6. Buat akun admin pertama: daftar lewat `/daftar` dengan email kampus, lalu:
    ```sql
@@ -112,6 +113,8 @@ Storage bucket `report-photos` (publik) dan `claim-evidence` (privat) dibuat oto
    NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
    NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon public key>
    NEXT_PUBLIC_SITE_URL=https://<domain-vercel>
+   # opsional, setelah Google provider diaktifkan di Supabase:
+   # NEXT_PUBLIC_GOOGLE_AUTH_ENABLED=true
    ```
 3. Deploy. Setelah domain final diketahui, perbarui Site URL/Redirect URLs di Supabase dan redeploy bila `NEXT_PUBLIC_SITE_URL` berubah.
 
