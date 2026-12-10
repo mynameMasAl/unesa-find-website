@@ -11,6 +11,13 @@ Aplikasi web resmi (prototipe production-ready) untuk melaporkan, mencari, mengk
 
 Lambang UNESA yang dipakai di antarmuka bersumber dari Wikimedia Commons dengan lisensi CC BY-SA 4.0; detail ada di `public/images/brand/ATTRIBUTION.md`. Lambang dan merek UNESA tetap milik Universitas Negeri Surabaya.
 
+## Status deploy
+
+- **Production:** https://unesa-find-website.vercel.app
+- **Vercel project:** `alvin-f82e/unesa-find-website`
+- **Supabase:** project production sudah dimigrasikan (tabel, RLS, storage, master kategori/lokasi). Data demo **tidak** dimuat ke production.
+- Untuk mulai: daftar akun kampus lewat `/daftar`, lalu jadikan admin lewat SQL di README bagian deploy. Setelah itu admin dapat menyetujui laporan pertama dan mengisi katalog.
+
 ## Fitur
 
 - **Civitas:** beranda, katalog dengan pencarian/filter, detail barang, wizard lapor hilang/temuan 3 langkah, unggah foto, klaim dengan bukti privat, rekomendasi kecocokan, riwayat, notifikasi.
