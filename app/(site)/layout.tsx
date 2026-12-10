@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
 import { SiteHeader } from "@/components/site/site-header";
-import { SimulationStrip } from "@/components/site/simulation-strip";
 import { MobileNav } from "@/components/site/mobile-nav";
 import { Logo } from "@/components/brand/logo";
 
@@ -20,7 +19,6 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <div className="flex min-h-screen flex-col bg-bg">
       <SiteHeader profile={profile} unread={unread} />
-      <SimulationStrip />
       <main className="flex-1 pb-24 md:pb-0">{children}</main>
       <footer className="mt-12 hidden border-t border-line bg-white py-8 md:block">
         <div className="container-page flex flex-col items-start justify-between gap-6 sm:flex-row">

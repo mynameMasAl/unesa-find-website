@@ -15,7 +15,6 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { SimulationStrip } from "@/components/site/simulation-strip";
 import type { Profile } from "@/lib/types";
 import { ROLE_LABEL } from "@/lib/constants";
 import { initials } from "@/lib/format";
@@ -162,7 +161,6 @@ export function StaffShell({
             </div>
           </div>
         </header>
-        <SimulationStrip />
         <main className="flex-1 px-4 py-5 lg:px-7 lg:py-6">{children}</main>
       </div>
 

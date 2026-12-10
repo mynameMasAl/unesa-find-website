@@ -32,11 +32,11 @@ export function Logo({
       />
       <span
         className={cn(
-          "whitespace-nowrap text-[15px] font-bold leading-none tracking-tight sm:text-[16px]",
-          light ? "text-white" : "text-navy",
+          "whitespace-nowrap font-bold leading-none tracking-tight",
+          light ? "text-[13px] text-white" : "text-[15px] text-navy sm:text-[16px]",
         )}
       >
-        Find &amp; Return
+        UNESA Find &amp; Return
       </span>
     </Link>
   );
