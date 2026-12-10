@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#eaf1fc"/>
+      <stop offset="1" stop-color="#d7e3f4"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f1f5fa"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="120" cy="100" r="110" fill="#ffffff" opacity=".4"/>
+  <g transform="translate(400 300) rotate(-6)">
+    <rect x="-260" y="-165" width="520" height="330" rx="28" fill="#122c52" opacity=".12" transform="translate(8 16)"/>
+    <rect x="-260" y="-165" width="520" height="330" rx="28" fill="url(#card)"/>
+    <rect x="-260" y="-165" width="520" height="86" rx="28" fill="#1e4fa3"/>
+    <rect x="-260" y="-120" width="520" height="41" fill="#1e4fa3"/>
+    <text x="-228" y="-108" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="700" fill="#ffffff">UNESA</text>
+    <text x="-228" y="-84" font-family="Inter, Arial, sans-serif" font-size="13" fill="#c9d9ef">KARTU TANDA MAHASISWA</text>
+    <rect x="-232" y="-52" width="150" height="170" rx="14" fill="#eaf1fc"/>
+    <circle cx="-157" cy="-8" r="34" fill="#b9cdea"/>
+    <path d="M-205 98 C-205 55 -120 55 -120 98 Z" fill="#b9cdea"/>
+    <rect x="-48" y="-46" width="260" height="16" rx="8" fill="#122c52" opacity=".8"/>
+    <rect x="-48" y="-14" width="210" height="12" rx="6" fill="#64748b" opacity=".45"/>
+    <rect x="-48" y="14" width="235" height="12" rx="6" fill="#64748b" opacity=".35"/>
+    <rect x="-48" y="42" width="150" height="12" rx="6" fill="#64748b" opacity=".35"/>
+    <rect x="-232" y="130" width="464" height="8" rx="4" fill="#f5b50a"/>
+  </g>
+  <text x="400" y="548" font-family="Inter, Arial, sans-serif" font-size="20" fill="#64748b" text-anchor="middle">Kartu tanda mahasiswa</text>
+</svg>
