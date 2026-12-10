@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { homeForRole } from "@/lib/auth";
+import { homeForRole, isCampusEmail } from "@/lib/auth";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -24,6 +24,11 @@ export async function GET(request: Request) {
   } = await supabase.auth.getUser();
 
   if (!user) return NextResponse.redirect(`${origin}/login?error=sso`);
+
+  if (!isCampusEmail(user.email)) {
+    await supabase.auth.signOut();
+    return NextResponse.redirect(`${origin}/login?error=domain`);
+  }
 
   const { data: profile } = await supabase
     .from("profiles")

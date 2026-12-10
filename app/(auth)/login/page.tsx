@@ -14,9 +14,11 @@ export default async function LoginPage({
   const initialError =
     params.error === "sso"
       ? "SSO belum berhasil. Sesi telah berakhir; silakan coba kembali."
-      : params.error === "role"
-        ? "Peran akun belum tersedia. Hubungi pengelola kampus untuk memeriksa akses akun terverifikasi."
-        : undefined;
+      : params.error === "domain"
+        ? "Gunakan akun Google kampus UNESA (@unesa.ac.id atau @mhs.unesa.ac.id), bukan Gmail pribadi."
+        : params.error === "role"
+          ? "Peran akun belum tersedia. Hubungi pengelola kampus untuk memeriksa akses akun terverifikasi."
+          : undefined;
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)]">

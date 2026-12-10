@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { homeForRole } from "@/lib/auth";
+import { homeForRole, isCampusEmail } from "@/lib/auth";
 
 export type AuthState = { error?: string; message?: string };
 
@@ -23,6 +23,13 @@ export async function signInAction(_prev: AuthState, formData: FormData): Promis
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     return { error: "Email atau kata sandi salah. Periksa kembali lalu coba lagi." };
+  }
+
+  if (!isCampusEmail(data.user.email)) {
+    await supabase.auth.signOut();
+    return {
+      error: "Gunakan akun kampus UNESA (@unesa.ac.id atau @mhs.unesa.ac.id).",
+    };
   }
 
   const { data: profile } = await supabase
