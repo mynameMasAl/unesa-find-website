@@ -1,4 +1,7 @@
+import { unstable_cache } from "next/cache";
+import { createClient as createPublicSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { supabaseEnv } from "@/lib/supabase/env";
 import type {
   AuditLog,
   Category,
@@ -13,16 +16,41 @@ import type {
 } from "@/lib/types";
 import { todayISO } from "@/lib/format";
 
+function publicClient() {
+  const { url, anonKey } = supabaseEnv();
+  return createPublicSupabaseClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+const cachedCategories = unstable_cache(
+  async (): Promise<Category[]> => {
+    const { data } = await publicClient().from("categories").select("*").order("sort_order");
+    return (data ?? []) as Category[];
+  },
+  ["public-categories"],
+  { revalidate: 300, tags: ["public-data"] },
+);
+
+const cachedLocations = unstable_cache(
+  async (): Promise<CampusLocation[]> => {
+    const { data } = await publicClient()
+      .from("locations")
+      .select("*")
+      .order("campus")
+      .order("name");
+    return (data ?? []) as CampusLocation[];
+  },
+  ["public-locations"],
+  { revalidate: 300, tags: ["public-data"] },
+);
+
 export async function getCategories(): Promise<Category[]> {
-  const supabase = await createClient();
-  const { data } = await supabase.from("categories").select("*").order("sort_order");
-  return (data ?? []) as Category[];
+  return cachedCategories();
 }
 
 export async function getLocations(): Promise<CampusLocation[]> {
-  const supabase = await createClient();
-  const { data } = await supabase.from("locations").select("*").order("campus").order("name");
-  return (data ?? []) as CampusLocation[];
+  return cachedLocations();
 }
 
 async function attachReportMeta(rows: Report[]): Promise<Report[]> {
@@ -47,37 +75,59 @@ async function attachReportMeta(rows: Report[]): Promise<Report[]> {
   }));
 }
 
+const cachedLatestFound = unstable_cache(
+  async (limit: number): Promise<PublicReport[]> => {
+    const { data } = await publicClient()
+      .from("public_reports")
+      .select("*")
+      .eq("type", "found")
+      .order("event_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    return (data ?? []) as PublicReport[];
+  },
+  ["public-latest-found"],
+  { revalidate: 60, tags: ["public-data"] },
+);
+
+const cachedHeroPhotos = unstable_cache(
+  async (): Promise<string[]> => {
+    const { data } = await publicClient()
+      .from("public_reports")
+      .select("photo_url")
+      .eq("type", "found")
+      .order("created_at", { ascending: false })
+      .limit(3);
+    return (data ?? []).map((d: { photo_url: string }) => d.photo_url);
+  },
+  ["public-hero-photos"],
+  { revalidate: 60, tags: ["public-data"] },
+);
+
+const cachedPublicCounts = unstable_cache(
+  async () => {
+    const supabase = publicClient();
+    const [{ count: found }, { count: lost }, { count: returned }] = await Promise.all([
+      supabase.from("public_reports").select("id", { count: "exact", head: true }).eq("type", "found"),
+      supabase.from("public_reports").select("id", { count: "exact", head: true }).eq("type", "lost"),
+      supabase.from("public_reports").select("id", { count: "exact", head: true }).eq("item_status", "returned"),
+    ]);
+    return { found: found ?? 0, lost: lost ?? 0, returned: returned ?? 0 };
+  },
+  ["public-counts"],
+  { revalidate: 60, tags: ["public-data"] },
+);
+
 export async function getLatestFound(limit = 4): Promise<PublicReport[]> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("public_reports")
-    .select("*")
-    .eq("type", "found")
-    .order("event_date", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(limit);
-  return (data ?? []) as PublicReport[];
+  return cachedLatestFound(limit);
 }
 
 export async function getHeroPhotos(): Promise<string[]> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("public_reports")
-    .select("photo_url")
-    .eq("type", "found")
-    .order("created_at", { ascending: false })
-    .limit(3);
-  return (data ?? []).map((d: { photo_url: string }) => d.photo_url);
+  return cachedHeroPhotos();
 }
 
 export async function getPublicCounts() {
-  const supabase = await createClient();
-  const [{ count: found }, { count: lost }, { count: returned }] = await Promise.all([
-    supabase.from("public_reports").select("id", { count: "exact", head: true }).eq("type", "found"),
-    supabase.from("public_reports").select("id", { count: "exact", head: true }).eq("type", "lost"),
-    supabase.from("public_reports").select("id", { count: "exact", head: true }).eq("item_status", "returned"),
-  ]);
-  return { found: found ?? 0, lost: lost ?? 0, returned: returned ?? 0 };
+  return cachedPublicCounts();
 }
 
 export type CatalogFilters = {

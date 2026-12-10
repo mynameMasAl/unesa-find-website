@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
@@ -54,6 +54,7 @@ export async function decideClaimAction(formData: FormData) {
   revalidatePath("/security");
   revalidatePath("/security/inventaris");
   revalidatePath("/admin/rekap");
+  revalidateTag("public-data");
   const result = data as { status: string };
   redirect(`/security/klaim/${claimId}?ok=${result.status === "approved" ? "approved" : "rejected"}`);
 }
@@ -74,6 +75,7 @@ export async function markReturnedAction(formData: FormData) {
   }
   revalidatePath("/security");
   revalidatePath("/security/inventaris");
+  revalidateTag("public-data");
   redirect(`/security/inventaris?item=${reportId}&ok=returned`);
 }
 
@@ -92,5 +94,6 @@ export async function storeItemAction(formData: FormData) {
   }
   revalidatePath("/security");
   revalidatePath("/security/inventaris");
+  revalidateTag("public-data");
   redirect(`/security/inventaris?item=${reportId}&ok=stored`);
 }
