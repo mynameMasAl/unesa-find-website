@@ -69,15 +69,40 @@ export default async function HomePage() {
           </div>
 
           <div className="hidden gap-2.5 sm:grid sm:grid-cols-2">
-            <div className="col-span-2 overflow-hidden rounded-xl border border-white/10">
-              <ItemImage src={hero[0]} alt="Barang temuan" className="h-44 w-full" />
-            </div>
-            <div className="overflow-hidden rounded-xl border border-white/10">
-              <ItemImage src={hero[1]} alt="Barang temuan" className="h-28 w-full" />
-            </div>
-            <div className="overflow-hidden rounded-xl border border-white/10">
-              <ItemImage src={hero[2]} alt="Barang temuan" className="h-28 w-full" />
-            </div>
+            {photos.length ? (
+              <>
+                <div className="col-span-2 overflow-hidden rounded-xl border border-white/10">
+                  <ItemImage src={hero[0]} alt="Barang temuan" className="h-44 w-full" />
+                </div>
+                <div className="overflow-hidden rounded-xl border border-white/10">
+                  <ItemImage src={hero[1]} alt="Barang temuan" className="h-28 w-full" />
+                </div>
+                <div className="overflow-hidden rounded-xl border border-white/10">
+                  <ItemImage src={hero[2]} alt="Barang temuan" className="h-28 w-full" />
+                </div>
+              </>
+            ) : (
+              <div className="col-span-2 flex min-h-[284px] flex-col justify-between rounded-xl border border-white/15 bg-white/5 p-5">
+                <div>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent text-navy">
+                    <Sparkles className="h-5 w-5" />
+                  </span>
+                  <p className="mt-4 text-[20px] font-bold leading-tight text-white">
+                    Katalog siap menerima laporan pertama.
+                  </p>
+                  <p className="mt-2 text-[12px] leading-relaxed text-white/70">
+                    Temuan yang sudah disetujui moderator akan tampil di sini. Bantu civitas lain
+                    dengan melaporkan barang yang kamu temukan.
+                  </p>
+                </div>
+                <Link
+                  href="/lapor/temuan"
+                  className={buttonStyles({ variant: "soft", size: "md", className: "mt-4 w-fit" })}
+                >
+                  Lapor temuan pertama
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 
