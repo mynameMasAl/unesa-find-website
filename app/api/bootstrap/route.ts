@@ -29,9 +29,12 @@ export async function POST(request: Request) {
 
   let lastError: unknown = null;
   for (const connectionString of candidates) {
+    const cleaned = connectionString
+      .replace(/([?&])sslmode=[^&]*/g, "$1")
+      .replace(/[?&]$/, "");
     const client = new Client({
-      connectionString,
-      ssl: connectionString.includes("sslmode=") ? undefined : { rejectUnauthorized: false },
+      connectionString: cleaned,
+      ssl: { rejectUnauthorized: false },
       connectionTimeoutMillis: 15000,
       statement_timeout: 50000,
     });
