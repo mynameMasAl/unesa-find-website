@@ -15,8 +15,9 @@ Lambang UNESA yang dipakai di antarmuka bersumber dari Wikimedia Commons dengan 
 
 - **Production:** https://unesa-find-website.vercel.app
 - **Vercel project:** `alvin-f82e/unesa-find-website`
-- **Supabase:** project production sudah dimigrasikan (tabel, RLS, storage, master kategori/lokasi). Data demo **tidak** dimuat ke production.
-- Untuk mulai: daftar akun kampus lewat `/daftar`, lalu jadikan admin lewat SQL di README bagian deploy. Setelah itu admin dapat menyetujui laporan pertama dan mengisi katalog.
+- **Supabase:** project production sudah dimigrasikan (tabel, RLS, storage, master kategori/lokasi) dan saat ini berisi **data simulasi** untuk demo (laporan, klaim, notifikasi, audit).
+- Data production adalah data demo, bukan data operasional. Untuk penggunaan nyata, kosongkan tabel demo atau buat project Supabase baru lalu jalankan migrasi tanpa `seed.sql`.
+- Akun admin/security production memakai password terpisah dari seed publik. Akun mahasiswa demo tetap tersedia untuk pengujian klaim.
 
 ## Fitur
 
