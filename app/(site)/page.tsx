@@ -105,11 +105,25 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {latest.map((report) => (
-            <ItemCard key={report.id} report={report} />
-          ))}
-        </div>
+        {latest.length ? (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {latest.map((report) => (
+              <ItemCard key={report.id} report={report} />
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-line bg-white px-6 py-10 text-center">
+            <p className="text-[15px] font-bold text-navy">Belum ada temuan di katalog</p>
+            <p className="mt-1 max-w-md text-[12px] text-muted">
+              Barang temuan yang sudah disetujui moderator akan tampil di sini. Kamu bisa menjadi
+              yang pertama melaporkan temuan.
+            </p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Link href="/lapor/temuan" className={buttonStyles({ size: "md" })}>Lapor temuan</Link>
+              <Link href="/lapor/hilang" className={buttonStyles({ variant: "soft", size: "md" })}>Lapor kehilangan</Link>
+            </div>
+          </div>
+        )}
       </section>
 
       <div className="mt-4 flex items-start gap-2.5 rounded-xl bg-blueLight px-4 py-3 text-[12px] leading-relaxed text-primary md:hidden">
