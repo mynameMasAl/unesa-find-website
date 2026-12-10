@@ -62,12 +62,35 @@ export default async function LoginPage({
         </div>
 
         <div className="relative -mt-6 flex flex-1 items-start justify-center rounded-t-3xl bg-white px-5 pb-10 pt-7 lg:mt-0 lg:items-center lg:rounded-none lg:px-10 lg:py-12">
-          <div className="absolute left-8 top-7 hidden lg:block">
-            <Logo />
-          </div>
-          <div className="mt-0 w-full lg:mt-16">
+          <div className="w-full max-w-[440px]">
+            <div className="mb-8 hidden lg:block">
+              <Logo />
+            </div>
+
             <LoginForm next={params.next} initialError={initialError} />
-            <p className="mt-8 text-[11px] leading-relaxed text-muted lg:hidden">
+
+            <div className="mt-7 hidden rounded-2xl border border-line bg-bg p-4 lg:block">
+              <p className="flex items-center gap-2 text-[12px] font-semibold text-navy">
+                <ShieldCheck className="h-4 w-4 text-primary" />
+                Akun kampus, data terlindungi
+              </p>
+              <div className="mt-3 grid grid-cols-3 gap-3 text-[10px] leading-relaxed text-muted">
+                <div>
+                  <span className="block text-[11px] font-semibold text-navy">Email kampus</span>
+                  Hanya akun UNESA
+                </div>
+                <div>
+                  <span className="block text-[11px] font-semibold text-navy">Kontak privat</span>
+                  Selalu disamarkan
+                </div>
+                <div>
+                  <span className="block text-[11px] font-semibold text-navy">Klaim aman</span>
+                  Diperiksa security
+                </div>
+              </div>
+            </div>
+
+            <p className="mt-6 text-[11px] leading-relaxed text-muted lg:hidden">
               Dengan melanjutkan, kamu menyetujui penggunaan data untuk layanan ini sesuai Kebijakan
               Privasi kampus.
             </p>

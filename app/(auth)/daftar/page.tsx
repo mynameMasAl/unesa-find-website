@@ -64,6 +64,24 @@ export default function RegisterPage() {
               <RegisterForm />
             </div>
 
+            <div className="mt-7 hidden rounded-2xl border border-line bg-bg p-4 lg:block">
+              <p className="text-[12px] font-semibold text-navy">Setelah mendaftar</p>
+              <div className="mt-2.5 grid grid-cols-3 gap-3 text-[10px] leading-relaxed text-muted">
+                <div>
+                  <span className="block text-[11px] font-semibold text-primary">01</span>
+                  Lengkapi profil kampus
+                </div>
+                <div>
+                  <span className="block text-[11px] font-semibold text-primary">02</span>
+                  Cari atau laporkan barang
+                </div>
+                <div>
+                  <span className="block text-[11px] font-semibold text-primary">03</span>
+                  Klaim dengan bukti aman
+                </div>
+              </div>
+            </div>
+
             <p className="mt-6 text-[11px] leading-relaxed text-muted">
               Dengan mendaftar, kamu menyetujui data diproses untuk layanan ini sesuai Kebijakan
               Privasi kampus dan UU No. 27/2022.
