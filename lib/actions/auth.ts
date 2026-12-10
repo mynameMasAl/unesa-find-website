@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { homeForRole, isCampusEmail } from "@/lib/auth";
+import { homeForRole, isCampusEmail } from "@/lib/identity";
 
 export type AuthState = { error?: string; message?: string };
 
