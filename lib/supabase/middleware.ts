@@ -47,10 +47,13 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!user) {
-    const redirect = request.nextUrl.clone();
-    redirect.pathname = "/login";
-    redirect.searchParams.set("next", path + (request.nextUrl.search || ""));
-    return NextResponse.redirect(redirect);
+    if (isSecurity || isAdmin) {
+      const redirect = request.nextUrl.clone();
+      redirect.pathname = "/login";
+      redirect.searchParams.set("next", path + (request.nextUrl.search || ""));
+      return NextResponse.redirect(redirect);
+    }
+    return response;
   }
 
   const { data: profile } = await supabase
