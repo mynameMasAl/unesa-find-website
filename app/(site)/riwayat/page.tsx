@@ -3,9 +3,8 @@ import { redirect } from "next/navigation";
 import { CheckCircle2, Clock3, FileSearch, Inbox, PackageCheck, Plus, ShieldAlert, Sparkles, XCircle } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { getMyClaims, getMyReports } from "@/lib/data";
-import { createClient } from "@/lib/supabase/server";
 import { CLAIM_LABEL, ITEM_LABEL, MODERATION_LABEL } from "@/lib/constants";
-import { formatDateTimeWIB, formatEventDate, formatPhone } from "@/lib/format";
+import { formatDateTimeWIB, formatEventDate } from "@/lib/format";
 import { StatusBadge, Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/feedback";
 import { buttonStyles } from "@/components/ui/button";
@@ -74,22 +73,6 @@ export default async function HistoryPage({
     getMyReports(profile.id),
     getMyClaims(profile.id),
   ]);
-
-  const supabase = await createClient();
-  const contacts: Record<
-    string,
-    { finder_name: string | null; finder_phone: string | null; pickup_location: string | null }
-  > = {};
-  for (const claim of claims.filter((c) => c.status === "approved")) {
-    const { data } = await supabase.rpc("get_claim_contact", { p_claim_id: claim.id });
-    if (data) {
-      contacts[claim.id] = data as {
-        finder_name: string | null;
-        finder_phone: string | null;
-        pickup_location: string | null;
-      };
-    }
-  }
 
   return (
     <div className="container-page max-w-3xl pt-5 sm:pt-7">
@@ -201,7 +184,6 @@ export default async function HistoryPage({
           {claims.length ? (
             claims.map((claim) => {
               const report = claim.reports;
-              const contact = contacts[claim.id];
               return (
                 <div key={claim.id} className="rounded-2xl border border-line bg-white p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -239,20 +221,9 @@ export default async function HistoryPage({
                       ) : (
                         <>
                           <p className="mt-1">
-                            Ambil barang di {contact?.pickup_location ?? "Pos Security Ketintang"}. Bawa
+                            Ambil barang di {report?.storage_location ?? "Pos Security Ketintang"}. Bawa
                             KTM/KTP asli dan tunjukkan referensi {claim.code}.
                           </p>
-                          {contact?.finder_phone ? (
-                            <p className="mt-1">
-                              Kontak penemu:{" "}
-                              <a
-                                href={`tel:${contact.finder_phone.replace(/\D/g, "")}`}
-                                className="font-semibold underline underline-offset-2"
-                              >
-                                {formatPhone(contact.finder_phone)}
-                              </a>
-                            </p>
-                          ) : null}
                           <Link
                             href={report ? `/katalog/${report.id}` : "/katalog"}
                             className={buttonStyles({ variant: "soft", size: "sm", className: "mt-2 w-full" })}

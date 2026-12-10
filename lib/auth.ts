@@ -5,9 +5,11 @@ import type { Profile } from "@/lib/types";
 export const getSession = cache(async () => {
   try {
     const supabase = await createClient();
+    // getSession() membaca cookie lokal; middleware sudah menangani refresh token.
     const {
-      data: { user },
-    } = await supabase.auth.getUser();
+      data: { session },
+    } = await supabase.auth.getSession();
+    const user = session?.user;
 
     if (!user) return { user: null, profile: null, supabase };
 

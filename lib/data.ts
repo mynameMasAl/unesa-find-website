@@ -120,17 +120,12 @@ export async function getCatalog(filters: CatalogFilters) {
     return q;
   }
 
-  const base = applyFilters(
+  const mainQuery = applyFilters(
     supabase.from("public_reports").select("*", { count: "exact" }),
-  );
-  const { data, count, error } = await base
+  )
     .order("event_date", { ascending: false })
     .order("created_at", { ascending: false })
     .range(from, to);
-
-  if (error) {
-    return { items: [] as PublicReport[], total: 0, page, totalPages: 0, lostCount: 0, foundCount: 0 };
-  }
 
   const lostQuery = applyFilters(
     supabase.from("public_reports").select("id", { count: "exact", head: true }),
@@ -141,16 +136,24 @@ export async function getCatalog(filters: CatalogFilters) {
     false,
   ).eq("type", "found");
 
-  const [{ count: lostCount }, { count: foundCount }] = await Promise.all([lostQuery, foundQuery]);
+  const [mainResult, lostResult, foundResult] = await Promise.all([
+    mainQuery,
+    lostQuery,
+    foundQuery,
+  ]);
 
-  const total = count ?? 0;
+  if (mainResult.error) {
+    return { items: [] as PublicReport[], total: 0, page, totalPages: 0, lostCount: 0, foundCount: 0 };
+  }
+
+  const total = mainResult.count ?? 0;
   return {
-    items: (data ?? []) as PublicReport[],
+    items: (mainResult.data ?? []) as PublicReport[],
     total,
     page,
     totalPages: Math.ceil(total / perPage),
-    lostCount: lostCount ?? 0,
-    foundCount: foundCount ?? 0,
+    lostCount: lostResult.count ?? 0,
+    foundCount: foundResult.count ?? 0,
   };
 }
 
