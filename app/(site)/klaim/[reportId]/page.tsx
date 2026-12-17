@@ -109,7 +109,11 @@ export default async function ClaimPage({ params }: { params: Promise<{ reportId
           reportId={report.id}
           userId={profile.id}
           question={detail?.verification_question ?? "Apa ciri khusus pada barang ini?"}
-          storageLocation={report.item_status === "stored" ? "Pos Security Ketintang" : null}
+          storageLocation={
+            report.item_status === "stored"
+              ? "Pos Security Ketintang"
+              : "Barang masih di penemu; security akan mengatur serah terima"
+          }
         />
       </div>
     </div>

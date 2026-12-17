@@ -138,9 +138,11 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
                     <Store className="h-3.5 w-3.5 text-primary" />
                     {report.item_status === "returned"
                       ? "Sudah diserahkan ke pemilik"
-                      : "Pos Security Ketintang • 24 jam"}
+                      : report.item_status === "with_finder"
+                        ? "Masih di penemu, belum diserahkan ke pos security"
+                        : "Pos Security Ketintang • 24 jam"}
                   </p>
-                  {report.item_status !== "returned" ? (
+                  {["stored", "claimed"].includes(report.item_status ?? "") ? (
                     <p className="mt-0.5 pl-5 text-[12px] text-muted">
                       Bawa KTM/KTP asli saat mengambil.
                     </p>

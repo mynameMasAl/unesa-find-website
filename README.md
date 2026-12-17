@@ -142,11 +142,15 @@ vercel --prod
 ```bash
 npm run typecheck
 npm run build
-node scripts/e2e-test.mjs     # butuh Supabase lokal + dev server
-node scripts/smoke-test.mjs   # ekspor, RBAC, privasi, overflow mobile
+npm run test:e2e              # butuh Supabase lokal + dev server
+npm run test:smoke            # ekspor, RBAC, privasi, overflow mobile
+npm run test:full:a           # publik, auth, register, lapor temuan, moderasi, matching, rekap, audit
+npm run test:full:b           # input cepat, klaim, serah terima, tolak klaim, with_finder, notifikasi, mobile
 ```
 
-Alur E2E yang sudah diverifikasi: lapor → moderasi → tayang → klaim → verifikasi security → serah terima → audit.
+Untuk suite lengkap: `npm run db:reset`, lalu jalankan `test:full:a` dan `test:full:b` berurutan (B melanjutkan data dari A).
+
+Alur yang sudah diverifikasi: registrasi/login/logout, lapor hilang & temuan, moderasi setujui/tolak, matching + rekomendasi, katalog & filter, klaim + bukti privat, verifikasi security, serah terima, barang dengan penemu, notifikasi, profil, ekspor CSV/Excel/PDF, audit, RBAC, dan tampilan mobile 390 px.
 
 ## Catatan keamanan
 

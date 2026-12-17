@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { signUpAction, type AuthState } from "@/lib/actions/auth";
@@ -9,6 +9,11 @@ import { Select } from "@/components/ui/form";
 
 export function RegisterForm() {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(signUpAction, {});
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("mahasiswa");
+  const [password, setPassword] = useState("");
+  const [agreed, setAgreed] = useState(false);
 
   return (
     <form action={formAction} className="space-y-4">
@@ -27,16 +32,33 @@ export function RegisterForm() {
 
       <div>
         <label className="label" htmlFor="full_name">Nama lengkap<span className="text-red">*</span></label>
-        <input id="full_name" name="full_name" required className="input-base" placeholder="Nama sesuai KTM" />
+        <input
+          id="full_name"
+          name="full_name"
+          required
+          className="input-base"
+          placeholder="Nama sesuai KTM"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+        />
       </div>
       <div>
         <label className="label" htmlFor="email">Email kampus<span className="text-red">*</span></label>
-        <input id="email" name="email" type="email" required className="input-base" placeholder="nama@mhs.unesa.ac.id" />
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          className="input-base"
+          placeholder="nama@mhs.unesa.ac.id"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
         <p className="mt-1.5 text-[12px] text-muted">Hanya email @unesa.ac.id atau @mhs.unesa.ac.id.</p>
       </div>
       <div>
         <label className="label" htmlFor="role">Peran<span className="text-red">*</span></label>
-        <Select id="role" name="role" defaultValue="mahasiswa">
+        <Select id="role" name="role" value={role} onChange={(e) => setRole(e.target.value)}>
           <option value="mahasiswa">Mahasiswa</option>
           <option value="dosen">Dosen</option>
           <option value="staf">Staf / Tendik</option>
@@ -45,11 +67,27 @@ export function RegisterForm() {
       </div>
       <div>
         <label className="label" htmlFor="password">Kata sandi<span className="text-red">*</span></label>
-        <input id="password" name="password" type="password" minLength={8} required className="input-base" placeholder="Minimal 8 karakter" />
+        <input
+          id="password"
+          name="password"
+          type="password"
+          minLength={8}
+          required
+          className="input-base"
+          placeholder="Minimal 8 karakter"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
       </div>
 
       <label className="flex items-start gap-2.5 text-[12px] leading-relaxed text-muted">
-        <input type="checkbox" required className="mt-0.5 h-4 w-4 accent-primary" />
+        <input
+          type="checkbox"
+          required
+          className="mt-0.5 h-4 w-4 accent-primary"
+          checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+        />
         <span>
           Saya menyetujui data saya diproses untuk layanan ini sesuai Kebijakan Privasi kampus dan
           UU No. 27/2022.
