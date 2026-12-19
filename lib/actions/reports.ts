@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { detectImageBytes, INVALID_IMAGE_MESSAGE } from "@/lib/image";
 import { z } from "zod";
 
 const reportSchema = z.object({
@@ -44,6 +45,24 @@ export async function createReportAction(input: ReportInput) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+
+  // Validasi server-side: foto harus berada di folder user dan berisi gambar asli.
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const photoPrefix = supabaseUrl
+    ? `${supabaseUrl.replace(/\/$/, "")}/storage/v1/object/public/report-photos/${auth.user.id}/`
+    : "";
+  if (!photoPrefix || !parsed.data.photo_url.startsWith(photoPrefix)) {
+    return { error: "URL foto tidak valid. Unggah ulang foto barang." };
+  }
+  try {
+    const photoRes = await fetch(parsed.data.photo_url, { cache: "no-store" });
+    if (!photoRes.ok) return { error: "Foto tidak ditemukan di penyimpanan. Unggah ulang foto." };
+    const bytes = new Uint8Array(await photoRes.arrayBuffer());
+    if (bytes.byteLength > 5 * 1024 * 1024) return { error: "Ukuran foto maksimal 5 MB." };
+    if (!detectImageBytes(bytes)) return { error: INVALID_IMAGE_MESSAGE };
+  } catch {
+    return { error: "Gagal memverifikasi file foto. Coba unggah ulang." };
+  }
 
   const { data, error } = await supabase.rpc("create_report", { payload: parsed.data });
   if (error) return { error: error.message };

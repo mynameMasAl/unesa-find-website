@@ -9,6 +9,7 @@ import { useToast } from "@/components/ui/toast";
 import { createClient } from "@/lib/supabase/client";
 import { submitClaimAction } from "@/lib/actions/claims";
 import { formatBytes } from "@/lib/format";
+import { INVALID_IMAGE_MESSAGE, sniffImageFile } from "@/lib/image";
 
 export function ClaimForm({
   reportId,
@@ -34,22 +35,26 @@ export function ClaimForm({
   async function onUpload(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      toast("Bukti harus berformat JPG, PNG, atau WebP.", "error");
-      return;
-    }
     if (file.size > 5 * 1024 * 1024) {
       toast("Ukuran bukti maksimal 5 MB.", "error");
+      event.target.value = "";
+      return;
+    }
+    const detected = await sniffImageFile(file);
+    if (!detected) {
+      setError(INVALID_IMAGE_MESSAGE);
+      toast(INVALID_IMAGE_MESSAGE, "error");
+      event.target.value = "";
       return;
     }
     setUploading(true);
     try {
       const supabase = createClient();
-      const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-      const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+      const path = `${userId}/${crypto.randomUUID()}.${detected.ext}`;
+      const normalized = new File([file], `bukti.${detected.ext}`, { type: detected.mime });
       const { error: uploadError } = await supabase.storage
         .from("claim-evidence")
-        .upload(path, file, { cacheControl: "3600", upsert: false });
+        .upload(path, normalized, { cacheControl: "3600", upsert: false });
       if (uploadError) throw uploadError;
       setEvidence({ path, name: file.name, size: file.size });
       setError("");

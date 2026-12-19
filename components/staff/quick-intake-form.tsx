@@ -11,6 +11,7 @@ import { createReportAction } from "@/lib/actions/reports";
 import type { Category, CampusLocation } from "@/lib/types";
 import { CAMPUSES, STORAGE_POINTS } from "@/lib/constants";
 import { todayISO } from "@/lib/format";
+import { INVALID_IMAGE_MESSAGE, sniffImageFile } from "@/lib/image";
 
 export function QuickIntakeForm({
   userId,
@@ -25,6 +26,7 @@ export function QuickIntakeForm({
   const { toast } = useToast();
   const [pending, startTransition] = useTransition();
   const [uploading, setUploading] = useState(false);
+  const [photoError, setPhotoError] = useState("");
   const [photo, setPhoto] = useState<{ url: string; name: string; size: string } | null>(null);
   const [checked, setChecked] = useState({ photo: false, received: false });
 
@@ -51,20 +53,25 @@ export function QuickIntakeForm({
   async function onPhoto(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      toast("Format foto harus JPG, PNG, atau WebP.", "error");
-      return;
-    }
     if (file.size > 5 * 1024 * 1024) {
       toast("Ukuran foto maksimal 5 MB.", "error");
+      event.target.value = "";
       return;
     }
+    const detected = await sniffImageFile(file);
+    if (!detected) {
+      setPhotoError(INVALID_IMAGE_MESSAGE);
+      toast(INVALID_IMAGE_MESSAGE, "error");
+      event.target.value = "";
+      return;
+    }
+    setPhotoError("");
     setUploading(true);
     try {
       const supabase = createClient();
-      const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-      const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("report-photos").upload(path, file, { cacheControl: "3600" });
+      const path = `${userId}/${crypto.randomUUID()}.${detected.ext}`;
+      const normalized = new File([file], `foto.${detected.ext}`, { type: detected.mime });
+      const { error } = await supabase.storage.from("report-photos").upload(path, normalized, { cacheControl: "3600" });
       if (error) throw error;
       const { data } = supabase.storage.from("report-photos").getPublicUrl(path);
       setPhoto({ url: data.publicUrl, name: file.name, size: `${(file.size / 1024 / 1024).toFixed(1)} MB` });
@@ -162,7 +169,7 @@ export function QuickIntakeForm({
                 <Input type="time" value={form.eventTime} onChange={(e) => set("eventTime", e.target.value)} />
               </Field>
             </div>
-            <Field label="Foto barang" required>
+            <Field label="Foto barang" required error={photoError}>
               {photo ? (
                 <div className="flex items-center gap-3 rounded-xl border border-line bg-bg p-2.5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

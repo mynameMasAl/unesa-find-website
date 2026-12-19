@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { detectImageBytes, INVALID_IMAGE_MESSAGE } from "@/lib/image";
 import { z } from "zod";
 
 const claimSchema = z.object({
@@ -19,6 +20,29 @@ export async function submitClaimAction(input: z.infer<typeof claimSchema>) {
     return { error: parsed.error.issues[0]?.message ?? "Data klaim belum lengkap." };
   }
   const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { error: "Sesi berakhir. Silakan masuk kembali." };
+
+  // Validasi server-side: bukti harus berada di folder user dan berisi gambar asli.
+  const evidencePath = parsed.data.evidence_url;
+  if (!evidencePath.startsWith(`${auth.user.id}/`) || evidencePath.includes("..")) {
+    return { error: "Lokasi bukti klaim tidak valid. Unggah ulang bukti." };
+  }
+  const { data: evidenceBlob, error: downloadError } = await supabase.storage
+    .from("claim-evidence")
+    .download(evidencePath);
+  if (downloadError || !evidenceBlob) {
+    return { error: "Bukti kepemilikan tidak ditemukan. Unggah ulang bukti." };
+  }
+  if (evidenceBlob.size > 5 * 1024 * 1024) {
+    return { error: "Ukuran bukti maksimal 5 MB." };
+  }
+  const evidenceBytes = new Uint8Array(await evidenceBlob.arrayBuffer());
+  if (!detectImageBytes(evidenceBytes)) {
+    await supabase.storage.from("claim-evidence").remove([evidencePath]);
+    return { error: INVALID_IMAGE_MESSAGE };
+  }
+
   const { data, error } = await supabase.rpc("submit_claim", {
     p_report_id: parsed.data.report_id,
     p_answer: parsed.data.answer,

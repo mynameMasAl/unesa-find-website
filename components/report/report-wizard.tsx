@@ -23,6 +23,7 @@ import { createReportAction, type ReportInput } from "@/lib/actions/reports";
 import type { Category, CampusLocation } from "@/lib/types";
 import { CAMPUSES, STORAGE_POINTS } from "@/lib/constants";
 import { formatDate, formatTime, todayISO } from "@/lib/format";
+import { INVALID_IMAGE_MESSAGE, sniffImageFile } from "@/lib/image";
 import { cn } from "@/lib/utils";
 
 type WizardType = "lost" | "found";
@@ -148,20 +149,24 @@ export function ReportWizard({
   async function onPhotoChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      toast("Format foto harus JPG, PNG, atau WebP.", "error");
-      return;
-    }
     if (file.size > 5 * 1024 * 1024) {
       toast("Ukuran foto maksimal 5 MB.", "error");
+      event.target.value = "";
+      return;
+    }
+    const detected = await sniffImageFile(file);
+    if (!detected) {
+      toast(INVALID_IMAGE_MESSAGE, "error");
+      setErrors((prev) => ({ ...prev, photo: INVALID_IMAGE_MESSAGE }));
+      event.target.value = "";
       return;
     }
     setUploading(true);
     try {
       const supabase = createClient();
-      const ext = file.name.split(".").pop()?.toLowerCase() ?? "jpg";
-      const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("report-photos").upload(path, file, {
+      const path = `${userId}/${crypto.randomUUID()}.${detected.ext}`;
+      const normalized = new File([file], `foto.${detected.ext}`, { type: detected.mime });
+      const { error } = await supabase.storage.from("report-photos").upload(path, normalized, {
         cacheControl: "3600",
         upsert: false,
       });
