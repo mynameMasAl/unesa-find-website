@@ -9,7 +9,15 @@ import { decideClaimAction } from "@/lib/actions/claims";
 import { CLAIM_REJECT_TEMPLATES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-export function ClaimDecision({ claimId, claimCode }: { claimId: string; claimCode: string }) {
+export function ClaimDecision({
+  claimId,
+  claimCode,
+  approveNote,
+}: {
+  claimId: string;
+  claimCode: string;
+  approveNote?: string;
+}) {
   const [approveOpen, setApproveOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState(CLAIM_REJECT_TEMPLATES[0]);
@@ -42,7 +50,7 @@ export function ClaimDecision({ claimId, claimCode }: { claimId: string; claimCo
               name="note"
               className="min-h-20 text-[13px]"
               placeholder="Contoh: Ciri khusus dan foto lama cocok. KTM asli akan diperiksa saat pengambilan."
-              defaultValue="Ciri khusus dan bukti cocok. KTM asli diperiksa saat pengambilan."
+              defaultValue={approveNote ?? "Ciri khusus dan bukti cocok. KTM asli diperiksa saat pengambilan."}
             />
           </div>
           <p className="rounded-lg bg-bg px-3 py-2 text-[11px] leading-relaxed text-muted">

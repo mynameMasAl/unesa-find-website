@@ -15,7 +15,8 @@
     "test:e2e": "node --env-file=.env.local scripts/e2e-test.mjs",
     "test:smoke": "node scripts/smoke-test.mjs",
     "test:full:a": "node --env-file=.env.local scripts/full-test-a.mjs",
-    "test:full:b": "node --env-file=.env.local scripts/full-test-b.mjs"
+    "test:full:b": "node --env-file=.env.local scripts/full-test-b.mjs",
+    "test:regression": "node --env-file=.env.local scripts/regression-test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",
@@ -26,6 +27,7 @@
     "next": "15.5.29",
     "react": "19.1.1",
     "react-dom": "19.1.1",
+    "sharp": "^0.35.6",
     "tailwind-merge": "2.6.0",
     "xlsx": "0.18.5",
     "zod": "4.6.7"

@@ -1,0 +1,129 @@
+// Regression test: reset filter katalog + penilaian verifikasi klaim.
+// Jalankan dengan dev server & Supabase lokal aktif:
+//   npm run test:regression
+import { chromium } from "playwright-core";
+
+const base = "http://localhost:3000";
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+if (!serviceKey) throw new Error("SUPABASE_SERVICE_ROLE_KEY missing");
+
+const restHeaders = {
+  apikey: serviceKey,
+  Authorization: `Bearer ${serviceKey}`,
+  "Content-Type": "application/json",
+};
+
+const browser = await chromium.launch({
+  executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  headless: true,
+});
+const logs = [];
+const errors = [];
+const ok = (cond, msg) => {
+  if (!cond) throw new Error(`ASSERT: ${msg}`);
+  logs.push(`OK  ${msg}`);
+};
+
+const stamp = Date.now().toString().slice(-6);
+const mismatchClaimId = `00000000-0000-4000-9000-${stamp.padStart(12, "0")}`;
+let createdClaim = false;
+
+try {
+  // Klaim dengan jawaban acuan berbeda dan bukti foto yang berbeda dari foto barang.
+  const insertRes = await fetch("http://127.0.0.1:54321/rest/v1/claims", {
+    method: "POST",
+    headers: restHeaders,
+    body: JSON.stringify({
+      id: mismatchClaimId,
+      code: `KL-UJI-${stamp}`,
+      report_id: "00000000-0000-4000-8000-000000000255",
+      claimant_id: "11111111-1111-4111-8111-111111111111",
+      answer: "Botol plastik warna hijau tanpa tutup dan tidak ada lensa.",
+      evidence_url: "/images/items/bottle.jpg",
+      evidence_name: "bukti-salah.jpg",
+      note: "Klaim uji ketidakcocokan.",
+      status: "pending",
+    }),
+  });
+  if (!insertRes.ok) throw new Error(`Gagal membuat klaim uji: ${insertRes.status} ${await insertRes.text()}`);
+  createdClaim = true;
+
+  // ---------- 1. Reset filter katalog ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(e.message));
+
+    const query =
+      "category=dompet&location=Perpustakaan%20Pusat&status=stored&campus=Kampus%20Ketintang&date=2026-12-03";
+    await page.goto(`${base}/katalog?${query}`, { waitUntil: "networkidle" });
+    ok((await page.locator('select[name="category"]').inputValue()) === "dompet", "Filter kategori terisi dari URL");
+    ok((await page.locator('select[name="location"]').inputValue()) === "Perpustakaan Pusat", "Filter lokasi terisi dari URL");
+
+    await page.getByRole("link", { name: "Hapus semua filter" }).first().click();
+    await page.waitForURL((u) => u.pathname === "/katalog" && u.search === "", { timeout: 15000 });
+    await page.waitForTimeout(300);
+    ok((await page.locator('select[name="category"]').inputValue()) === "", "Reset mengosongkan dropdown Kategori");
+    ok((await page.locator('select[name="location"]').inputValue()) === "", "Reset mengosongkan dropdown Lokasi");
+    ok((await page.locator('select[name="status"]').inputValue()) === "", "Reset mengosongkan dropdown Status");
+    ok((await page.locator('select[name="campus"]').inputValue()) === "", "Reset mengosongkan dropdown Kampus");
+    ok((await page.locator('input[name="date"]').inputValue()) === "", "Reset mengosongkan input Tanggal");
+
+    await page.goto(`${base}/katalog?${query}`, { waitUntil: "networkidle" });
+    await page.getByRole("link", { name: /Kategori: Dompet/ }).click();
+    await page.waitForURL((u) => !u.searchParams.has("category"), { timeout: 15000 });
+    await page.waitForTimeout(300);
+    ok((await page.locator('select[name="category"]').inputValue()) === "", "Hapus satu chip mengosongkan dropdown terkait");
+    ok((await page.locator('select[name="campus"]').inputValue()) === "Kampus Ketintang", "Filter lain tetap terisi saat satu chip dihapus");
+    await ctx.close();
+  }
+
+  // ---------- 2. Verifikasi klaim ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(e.message));
+
+    await page.goto(`${base}/login`, { waitUntil: "networkidle" });
+    await page.fill('input[name="email"]', "security@unesa.ac.id");
+    await page.fill('input[name="password"]', "Demo123!");
+    await page.click('button[type="submit"]');
+    await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 30000 });
+
+    // Klaim tidak cocok
+    await page.goto(`${base}/security/klaim/${mismatchClaimId}`, { waitUntil: "networkidle" });
+    let body = await page.locator("body").innerText();
+    ok(body.includes("Ciri khusus tidak sesuai"), "Jawaban tidak cocok dinilai tidak sesuai");
+    ok(!body.includes("Ciri khusus sesuai"), "Jawaban tidak cocok tidak diberi label sesuai");
+    ok(body.includes("Bukti tidak mirip dengan foto barang"), "Bukti berbeda dinilai tidak mirip");
+    ok(body.includes("Jawaban atau bukti pengklaim belum cocok dengan data penemu"), "Peringatan ketidakcocokan tampil");
+    await page.getByRole("button", { name: /Setujui klaim/ }).click();
+    let note = await page.locator("#approve-note").inputValue();
+    ok(note.includes("Perlu pemeriksaan manual"), "Catatan setujui tidak menyatakan cocok untuk klaim tidak cocok");
+    await page.getByRole("button", { name: "Batal" }).click();
+
+    // Klaim cocok (data seed)
+    await page.goto(`${base}/security/klaim/00000000-0000-4000-9000-000000000048`, { waitUntil: "networkidle" });
+    body = await page.locator("body").innerText();
+    ok(body.includes("Ciri khusus sesuai"), "Jawaban cocok dinilai sesuai");
+    ok(body.includes("Bukti visual mirip dengan foto barang"), "Bukti cocok dinilai mirip");
+    ok(!body.includes("Jawaban atau bukti pengklaim belum cocok"), "Klaim cocok tidak menampilkan peringatan ketidakcocokan");
+    await page.getByRole("button", { name: /Setujui klaim/ }).click();
+    note = await page.locator("#approve-note").inputValue();
+    ok(note.includes("Ciri khusus dan bukti cocok"), "Catatan setujui menyatakan cocok untuk klaim yang cocok");
+    await page.getByRole("button", { name: "Batal" }).click();
+    await ctx.close();
+  }
+} finally {
+  if (createdClaim) {
+    await fetch(`http://127.0.0.1:54321/rest/v1/claims?id=eq.${mismatchClaimId}`, {
+      method: "DELETE",
+      headers: restHeaders,
+    }).catch(() => {});
+  }
+  await browser.close();
+}
+
+console.log(logs.join("\n"));
+console.log("ERRORS:", errors.length, errors.join(" | "));
+if (errors.length) process.exitCode = 1;

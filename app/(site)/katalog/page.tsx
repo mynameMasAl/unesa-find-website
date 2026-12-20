@@ -72,6 +72,16 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   if (sp.q) activeFilters.push({ label: "Cari", value: sp.q, key: "q" });
 
   const hasFilters = activeFilters.length > 0;
+  const filterValue = { ...sp, tab: sp.tab, date: selectedDate };
+  const filterKey = JSON.stringify({
+    q: sp.q ?? "",
+    category: sp.category ?? "",
+    campus: sp.campus ?? "",
+    location: sp.location ?? "",
+    status: sp.status ?? "",
+    date: selectedDate ?? "",
+    tab: sp.tab ?? "",
+  });
 
   return (
     <div className="container-page pt-5 sm:pt-7">
@@ -87,9 +97,10 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
 
       <div className="mt-4">
         <CatalogFilterBar
+          key={filterKey}
           categories={categories}
           locations={locations}
-          value={{ ...sp, tab: sp.tab, date: selectedDate }}
+          value={filterValue}
         />
         <ActiveFilters filters={activeFilters} query={baseQuery} />
       </div>

@@ -21,8 +21,37 @@ import { ItemImage } from "@/components/ui/item-image";
 import { ItemTimeline } from "@/components/site/item-timeline";
 import { buttonStyles } from "@/components/ui/button";
 import { ClaimDecision } from "@/components/claim/claim-decision";
+import {
+  assessAnswer,
+  assessEvidence,
+  type ClaimAssessment,
+} from "@/lib/claim-assessment";
 
 export const metadata = { title: "Verifikasi klaim" };
+
+function AssessmentItem({ assessment }: { assessment: ClaimAssessment }) {
+  const Icon =
+    assessment.level === "match"
+      ? CheckCircle2
+      : assessment.level === "mismatch"
+        ? XCircle
+        : AlertTriangle;
+  const color =
+    assessment.level === "match"
+      ? "text-green"
+      : assessment.level === "mismatch"
+        ? "text-red"
+        : "text-amber";
+  return (
+    <div className="flex items-start gap-1.5 text-[11px]">
+      <Icon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${color}`} />
+      <span>
+        <span className={`font-semibold ${color}`}>{assessment.label}</span>
+        <span className="mt-0.5 block text-muted">{assessment.detail}</span>
+      </span>
+    </div>
+  );
+}
 
 export default async function ClaimVerificationPage({
   params,
@@ -44,6 +73,17 @@ export default async function ClaimVerificationPage({
     const { data: signed } = await supabase.storage.from("claim-evidence").createSignedUrl(evidenceUrl, 3600);
     if (signed?.signedUrl) evidenceUrl = signed.signedUrl;
   }
+
+  const answerAssessment = assessAnswer(secret?.verification_answer ?? "", claim.answer);
+  const evidenceAssessment = await assessEvidence(report?.photo_url ?? "", evidenceUrl);
+  const hasMismatch =
+    answerAssessment.level === "mismatch" || evidenceAssessment.level === "mismatch";
+  const approveNote =
+    hasMismatch
+      ? "Perlu pemeriksaan manual: jawaban atau bukti belum cocok dengan data penemu."
+      : answerAssessment.level === "match" && evidenceAssessment.level === "match"
+        ? "Ciri khusus dan bukti cocok. KTM asli diperiksa saat pengambilan."
+        : "Ciri khusus/bukti perlu diperiksa manual sebelum disetujui.";
 
   const decided = claim.status !== "pending";
 
@@ -167,10 +207,20 @@ export default async function ClaimVerificationPage({
             </div>
           ) : null}
 
-          <div className="mt-3 space-y-1.5">
-            <p className="flex items-center gap-1.5 text-[11px] text-muted"><CheckCircle2 className="h-3.5 w-3.5 text-green" /> Ciri khusus sesuai</p>
-            <p className="flex items-center gap-1.5 text-[11px] text-muted"><CheckCircle2 className="h-3.5 w-3.5 text-green" /> Bukti kepemilikan mendukung klaim</p>
+          <div className="mt-3 space-y-2.5 rounded-xl border border-line bg-bg p-3">
+            <AssessmentItem assessment={answerAssessment} />
+            <AssessmentItem assessment={evidenceAssessment} />
           </div>
+
+          {hasMismatch ? (
+            <div className="mt-2 flex items-start gap-1.5 rounded-lg bg-redLight px-3 py-2 text-[11px] leading-relaxed text-red">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                Jawaban atau bukti pengklaim belum cocok dengan data penemu. Pertimbangkan menolak
+                atau meminta bukti tambahan sebelum menyetujui.
+              </span>
+            </div>
+          ) : null}
 
           <div className="mt-3 rounded-lg border border-dashed border-line bg-bg px-3 py-2 text-[10px] text-muted">
             <p className="flex items-center gap-1"><AlertTriangle className="h-3 w-3 text-amber" /> Bandingkan ciri rahasia dan bukti sebelum menyetujui.</p>
@@ -205,7 +255,7 @@ export default async function ClaimVerificationPage({
               <p className="text-[14px] font-bold text-navy">Keputusan petugas</p>
               <ItemTimeline status={report?.item_status ?? null} compact />
             </div>
-            <ClaimDecision claimId={claim.id} claimCode={claim.code} />
+            <ClaimDecision claimId={claim.id} claimCode={claim.code} approveNote={approveNote} />
             <p className="mt-2 text-[11px] leading-relaxed text-muted">
               Disetujui → status barang menjadi Diklaim. Serah terima fisik tetap harus dicatat terpisah
               di inventaris. Setiap keputusan dan alasannya masuk audit.
