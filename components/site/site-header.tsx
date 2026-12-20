@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogOut, UserRound } from "lucide-react";
+import { Clock3, LogOut, UserRound } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { DesktopNav } from "@/components/site/desktop-nav";
 import { BellLink } from "@/components/site/mobile-nav";
@@ -25,6 +25,14 @@ export function SiteHeader({
           <BellLink unread={unread} />
           {profile ? (
             <>
+              <Link
+                href="/riwayat"
+                aria-label="Riwayat aktivitas"
+                title="Riwayat aktivitas"
+                className="hidden h-10 w-10 items-center justify-center rounded-xl text-navy hover:bg-bg md:flex"
+              >
+                <Clock3 className="h-5 w-5" strokeWidth={1.9} />
+              </Link>
               <Link
                 href={profile.role === "admin" ? "/admin" : profile.role === "security" ? "/security" : "/akun"}
                 className="hidden items-center gap-2 rounded-xl border border-line px-2.5 py-1.5 hover:bg-bg sm:flex"

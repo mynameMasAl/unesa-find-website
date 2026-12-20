@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import {
   CalendarDays,
   CheckCircle2,
-  ChevronRight,
   Clock3,
   MapPin,
+  Search,
   ShieldCheck,
   Store,
   UserRound,
@@ -250,14 +250,22 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
               </p>
             </div>
           ) : (
-            <div className="mt-4 rounded-2xl border border-line bg-white p-4">
-              <p className="text-[13px] font-semibold text-navy">Kehilangan barang ini?</p>
-              <p className="mt-1 text-[12px] text-muted">
-                Buat laporan kehilangan agar sistem mencocokkannya dengan temuan yang masuk.
+            <div className="mt-4 rounded-2xl border border-[#cfe0f7] bg-blueLight/50 p-4">
+              <p className="text-[13px] font-semibold text-navy">Menemukan barang ini?</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                Barang ini sedang dicari pemiliknya. Jika kamu menemukan barang ini, laporkan
+                sebagai barang temuan atau serahkan ke Pos Security Ketintang agar pemilik dapat
+                mengambilnya kembali.
               </p>
-              <Link href="/lapor/hilang" className="mt-2 flex items-center text-[12px] font-semibold text-primary hover:underline">
-                Buat laporan kehilangan <ChevronRight className="h-3.5 w-3.5" />
+              <Link
+                href="/lapor/temuan"
+                className={buttonStyles({ size: "md", className: "mt-3 w-full" })}
+              >
+                <Search className="h-4 w-4" /> Laporkan sebagai temuan
               </Link>
+              <p className="mt-2 text-center text-[11px] leading-relaxed text-muted">
+                Laporan temuan akan dicocokkan otomatis dengan laporan kehilangan ini.
+              </p>
             </div>
           )}
         </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, LockKeyhole, Search, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Clock3, LockKeyhole, Search, ShieldCheck, Sparkles } from "lucide-react";
 import { getLatestFound, getHeroPhotos, getPublicCounts } from "@/lib/data";
 import { ItemCard } from "@/components/site/item-card";
 import { ItemImage } from "@/components/ui/item-image";
@@ -64,6 +64,12 @@ export default async function HomePage() {
                 className={buttonStyles({ variant: "soft", size: "lg", className: "flex-1 sm:flex-none" })}
               >
                 Lapor temuan
+              </Link>
+              <Link
+                href="/riwayat"
+                className={buttonStyles({ variant: "soft", size: "lg", className: "w-full sm:w-auto" })}
+              >
+                <Clock3 className="h-4 w-4" /> Riwayat aktivitas
               </Link>
             </div>
           </div>

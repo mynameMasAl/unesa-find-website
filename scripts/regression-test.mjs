@@ -85,6 +85,13 @@ try {
     ok((await page.getByRole("link", { name: /Lapor barang/ }).first().getAttribute("href")) === "/lapor/temuan", "Tab temuan: Lapor barang mengarah ke form temuan");
     await page.goto(`${base}/katalog?tab=hilang`, { waitUntil: "networkidle" });
     ok((await page.getByRole("link", { name: /Lapor barang/ }).first().getAttribute("href")) === "/lapor/hilang", "Tab hilang: Lapor barang mengarah ke form hilang");
+
+    await page.goto(`${base}/katalog/00000000-0000-4000-8000-000000000359`, { waitUntil: "networkidle" });
+    const lostBody = await page.locator("body").innerText();
+    ok(lostBody.includes("Menemukan barang ini?") && !lostBody.includes("Buat laporan kehilangan"), "Detail barang hilang mengarahkan penemu, bukan membuat laporan kehilangan");
+    ok((await page.getByRole("link", { name: /Laporkan sebagai temuan/ }).getAttribute("href")) === "/lapor/temuan", "Tombol penemu di detail barang hilang menuju form temuan");
+    await page.goto(base + "/", { waitUntil: "networkidle" });
+    ok((await page.getByRole("link", { name: /Riwayat aktivitas/ }).first().getAttribute("href")) === "/riwayat", "Beranda memiliki tombol Riwayat aktivitas");
     await ctx.close();
   }
 
