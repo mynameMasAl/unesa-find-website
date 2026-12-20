@@ -6,6 +6,7 @@ import { ItemCard } from "@/components/site/item-card";
 import { EmptyState } from "@/components/ui/feedback";
 import { Pagination, PageHeader } from "@/components/ui/navigation";
 import { buttonStyles } from "@/components/ui/button";
+import { formatDate } from "@/lib/format";
 
 export const metadata = { title: "Katalog" };
 
@@ -15,8 +16,8 @@ type Search = {
   category?: string;
   campus?: string;
   location?: string;
+  date?: string;
   dateFrom?: string;
-  dateTo?: string;
   status?: string;
   page?: string;
 };
@@ -25,6 +26,8 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const type = sp.tab === "hilang" ? "lost" : "found";
   const page = Math.max(1, Number(sp.page ?? 1) || 1);
+  // Filter tanggal = tanggal kejadian yang dipilih (tepat), bukan rentang "mulai dari".
+  const selectedDate = sp.date ?? sp.dateFrom;
 
   const [categories, locations, result] = await Promise.all([
     getCategories(),
@@ -35,8 +38,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
       category: sp.category,
       campus: sp.campus,
       location: sp.location,
-      dateFrom: sp.dateFrom,
-      dateTo: sp.dateTo,
+      date: selectedDate,
       status: sp.status,
       page,
       perPage: 12,
@@ -49,8 +51,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
     category: sp.category,
     campus: sp.campus,
     location: sp.location,
-    dateFrom: sp.dateFrom,
-    dateTo: sp.dateTo,
+    date: selectedDate,
     status: sp.status,
   };
 
@@ -67,7 +68,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   if (sp.location) activeFilters.push({ label: "Lokasi", value: sp.location, key: "location" });
   if (sp.campus) activeFilters.push({ label: "Kampus", value: sp.campus.replace("Kampus ", ""), key: "campus" });
   if (sp.status) activeFilters.push({ label: "Status", value: sp.status.replace("_", " "), key: "status" });
-  if (sp.dateFrom) activeFilters.push({ label: "Tanggal", value: sp.dateFrom, key: "dateFrom" });
+  if (selectedDate) activeFilters.push({ label: "Tanggal", value: formatDate(selectedDate), key: "date" });
   if (sp.q) activeFilters.push({ label: "Cari", value: sp.q, key: "q" });
 
   const hasFilters = activeFilters.length > 0;
@@ -88,7 +89,7 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         <CatalogFilterBar
           categories={categories}
           locations={locations}
-          value={{ ...sp, tab: sp.tab }}
+          value={{ ...sp, tab: sp.tab, date: selectedDate }}
         />
         <ActiveFilters filters={activeFilters} query={baseQuery} />
       </div>

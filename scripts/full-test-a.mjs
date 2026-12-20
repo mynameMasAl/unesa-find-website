@@ -154,9 +154,15 @@ const foundTitle = `Dompet hitam uji temuan ${stamp}`;
 
   await page.fill('input[name="email"]', `uji${stamp}@mhs.unesa.ac.id`);
   await page.getByRole("button", { name: "Buat akun" }).click();
-  await page.waitForURL((u) => !u.pathname.startsWith("/daftar"), { timeout: 30000 });
+  await page.waitForURL(/\/login\?registered=1/, { timeout: 30000 });
+  await page.getByText("Akun berhasil dibuat. Silakan masuk", { exact: false }).waitFor({ timeout: 15000 });
+  ok(true, "Registrasi email kampus berhasil dan diarahkan ke halaman login");
+  await page.fill('input[name="email"]', `uji${stamp}@mhs.unesa.ac.id`);
+  await page.fill('input[name="password"]', "Demo123!");
+  await page.click('button[type="submit"]');
+  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 30000 });
   await page.waitForLoadState("networkidle");
-  ok((await page.locator("body").innerText()).includes("Mahasiswa Uji"), "Registrasi email kampus berhasil dan langsung masuk");
+  ok((await page.locator("body").innerText()).includes("Mahasiswa Uji"), "Login akun baru berhasil dan nama tampil");
   await page.goto(`${base}/riwayat`, { waitUntil: "networkidle" });
   const t = await page.locator("body").innerText();
   ok(t.includes("Belum ada laporan"), "Riwayat pengguna baru menampilkan empty state");

@@ -15,8 +15,7 @@ export function CatalogFilterBar({
     category?: string;
     campus?: string;
     location?: string;
-    dateFrom?: string;
-    dateTo?: string;
+    date?: string;
     status?: string;
     tab?: string;
   };
@@ -62,10 +61,10 @@ export function CatalogFilterBar({
           </select>
           <input
             type="date"
-            name="dateFrom"
-            defaultValue={value.dateFrom}
+            name="date"
+            defaultValue={value.date}
             className="select-base h-11 text-[13px] lg:w-[145px]"
-            aria-label="Tanggal mulai"
+            aria-label="Tanggal kejadian"
           />
           <select name="campus" defaultValue={value.campus ?? ""} className="select-base h-11 lg:w-[140px]" aria-label="Kampus">
             <option value="">Kampus</option>

@@ -2,14 +2,44 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { createClient as createServiceClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { homeForRole, isCampusEmail } from "@/lib/identity";
 
 export type AuthState = { error?: string; message?: string };
 
+const DOMAIN_ERROR = "Gunakan email resmi UNESA untuk masuk ke UNESA Find & Return.";
+const NOT_REGISTERED_ERROR =
+  "Email UNESA belum terdaftar. Silakan daftar akun terlebih dahulu untuk melanjutkan.";
+const EXISTING_EMAIL_ERROR = "Email ini sudah terdaftar. Silakan login menggunakan akun Anda.";
+
 function safeNext(next: FormDataEntryValue | null) {
   const value = typeof next === "string" ? next : "";
   return value.startsWith("/") ? value : "";
+}
+
+/**
+ * Cek apakah email sudah punya profil. Memakai service role di server saja
+ * (tidak pernah dikirim ke client). Mengembalikan null bila pengecekan tidak tersedia.
+ */
+async function emailRegistered(email: string): Promise<boolean | null> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
+  if (!url || !serviceKey) return null;
+  try {
+    const admin = createServiceClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("email", email)
+      .maybeSingle();
+    if (error) return null;
+    return Boolean(data);
+  } catch {
+    return null;
+  }
 }
 
 export async function signInAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
@@ -18,6 +48,10 @@ export async function signInAction(_prev: AuthState, formData: FormData): Promis
   const next = safeNext(formData.get("next"));
 
   if (!email || !password) return { error: "Email dan kata sandi wajib diisi." };
+  if (!isCampusEmail(email)) return { error: DOMAIN_ERROR };
+
+  const registered = await emailRegistered(email);
+  if (registered === false) return { error: NOT_REGISTERED_ERROR };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -27,9 +61,7 @@ export async function signInAction(_prev: AuthState, formData: FormData): Promis
 
   if (!isCampusEmail(data.user.email)) {
     await supabase.auth.signOut();
-    return {
-      error: "Gunakan akun kampus UNESA (@unesa.ac.id atau @mhs.unesa.ac.id).",
-    };
+    return { error: DOMAIN_ERROR };
   }
 
   const { data: profile } = await supabase
@@ -55,11 +87,15 @@ export async function signUpAction(_prev: AuthState, formData: FormData): Promis
   const role = String(formData.get("role") ?? "mahasiswa");
 
   if (fullName.length < 3) return { error: "Nama lengkap minimal 3 karakter." };
-  if (!/^[^@\s]+@(mhs\.)?unesa\.ac\.id$/i.test(email)) {
+  if (!isCampusEmail(email)) {
     return { error: "Gunakan email kampus UNESA (@unesa.ac.id atau @mhs.unesa.ac.id)." };
   }
   if (password.length < 8) return { error: "Kata sandi minimal 8 karakter." };
   if (!["mahasiswa", "dosen", "staf"].includes(role)) return { error: "Peran tidak valid." };
+
+  // Tolak email yang sudah terdaftar sebelum signUp (signUp Supabase bisa menyamarkan ini).
+  const registered = await emailRegistered(email);
+  if (registered === true) return { error: EXISTING_EMAIL_ERROR };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -72,21 +108,26 @@ export async function signUpAction(_prev: AuthState, formData: FormData): Promis
   });
 
   if (error) {
-    if (error.message.toLowerCase().includes("already")) {
-      return { error: "Email sudah terdaftar. Silakan masuk." };
+    const msg = error.message.toLowerCase();
+    if (msg.includes("already") || msg.includes("registered") || msg.includes("exists")) {
+      return { error: EXISTING_EMAIL_ERROR };
     }
     return { error: error.message };
   }
 
-  if (!data.session) {
-    return {
-      message:
-        "Akun dibuat. Cek email kampus untuk konfirmasi, lalu masuk kembali. (Di lingkungan demo, konfirmasi email dimatikan.)",
-    };
+  // Supabase mengembalikan user dengan identities kosong untuk email yang sudah ada.
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    return { error: EXISTING_EMAIL_ERROR };
+  }
+
+  const needsVerification = !data.session;
+  if (data.session) {
+    // Jangan auto-login setelah register; arahkan pengguna ke halaman login.
+    await supabase.auth.signOut();
   }
 
   revalidatePath("/", "layout");
-  redirect(homeForRole(role));
+  redirect(needsVerification ? "/login?registered=1&verify=1" : "/login?registered=1");
 }
 
 export async function signOutAction() {

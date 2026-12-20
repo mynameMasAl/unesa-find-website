@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
-import { AlertCircle, Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { signInAction, type AuthState } from "@/lib/actions/auth";
 import { createClient } from "@/lib/supabase/client";
 import { Button, buttonStyles } from "@/components/ui/button";
@@ -25,7 +25,15 @@ declare global {
   }
 }
 
-export function LoginForm({ next, initialError }: { next?: string; initialError?: string }) {
+export function LoginForm({
+  next,
+  initialError,
+  initialMessage,
+}: {
+  next?: string;
+  initialError?: string;
+  initialMessage?: string;
+}) {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(signInAction, {});
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -76,10 +84,7 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
       }
       if (!isCampusEmail(data.user?.email)) {
         await supabase.auth.signOut();
-        toast(
-          "Gunakan akun Google kampus UNESA (@unesa.ac.id atau @mhs.unesa.ac.id), bukan Gmail pribadi.",
-          "error",
-        );
+        toast("Gunakan email resmi UNESA untuk masuk ke UNESA Find & Return.", "error");
         setSsoLoading(false);
         return;
       }
@@ -143,6 +148,11 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
         <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#f2c9c9] bg-redLight px-4 py-3 text-[13px] text-red">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
+        </div>
+      ) : initialMessage ? (
+        <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[#c8e9d8] bg-greenLight px-4 py-3 text-[13px] text-green">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{initialMessage}</span>
         </div>
       ) : null}
 

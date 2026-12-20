@@ -136,6 +136,7 @@ export type CatalogFilters = {
   category?: string;
   campus?: string;
   location?: string;
+  date?: string;
   dateFrom?: string;
   dateTo?: string;
   status?: string;
@@ -164,6 +165,7 @@ export async function getCatalog(filters: CatalogFilters) {
     if (filters.category) q = q.eq("category_slug", filters.category);
     if (filters.campus) q = q.eq("campus", filters.campus);
     if (filters.location) q = q.eq("location_name", filters.location);
+    if (filters.date) q = q.eq("event_date", filters.date);
     if (filters.dateFrom) q = q.gte("event_date", filters.dateFrom);
     if (filters.dateTo) q = q.lte("event_date", filters.dateTo);
     if (filters.status) q = q.eq("item_status", filters.status);

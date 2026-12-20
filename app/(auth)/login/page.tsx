@@ -8,17 +8,22 @@ export const metadata = { title: "Masuk" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; registered?: string; verify?: string }>;
 }) {
   const params = await searchParams;
   const initialError =
     params.error === "sso"
       ? "SSO belum berhasil. Sesi telah berakhir; silakan coba kembali."
       : params.error === "domain"
-        ? "Gunakan akun Google kampus UNESA (@unesa.ac.id atau @mhs.unesa.ac.id), bukan Gmail pribadi."
+        ? "Gunakan email resmi UNESA untuk masuk ke UNESA Find & Return."
         : params.error === "role"
           ? "Peran akun belum tersedia. Hubungi pengelola kampus untuk memeriksa akses akun terverifikasi."
           : undefined;
+  const initialMessage = params.registered
+    ? params.verify
+      ? "Akun berhasil dibuat. Cek email kampus untuk konfirmasi akun, lalu masuk."
+      : "Akun berhasil dibuat. Silakan masuk menggunakan email dan kata sandi Anda."
+    : undefined;
 
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1fr)]">
@@ -67,7 +72,7 @@ export default async function LoginPage({
               <Logo />
             </div>
 
-            <LoginForm next={params.next} initialError={initialError} />
+            <LoginForm next={params.next} initialError={initialError} initialMessage={initialMessage} />
 
             <div className="mt-7 hidden rounded-2xl border border-line bg-bg p-4 lg:block">
               <p className="flex items-center gap-2 text-[12px] font-semibold text-navy">
