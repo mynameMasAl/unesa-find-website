@@ -3,6 +3,7 @@ import * as XLSX from "xlsx";
 import { createClient } from "@/lib/supabase/server";
 import { getRecap, type RecapFilters } from "@/lib/data";
 import { ITEM_LABEL, MODERATION_LABEL } from "@/lib/constants";
+import { isValidDateRange } from "@/lib/format";
 
 export const runtime = "nodejs";
 
@@ -26,9 +27,14 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const format = (searchParams.get("format") ?? "csv").toLowerCase();
+  const dateFrom = (searchParams.get("dateFrom") ?? "").trim();
+  const dateTo = (searchParams.get("dateTo") ?? "").trim();
+  if (!isValidDateRange(dateFrom, dateTo)) {
+    return NextResponse.json({ error: "Rentang tanggal tidak valid." }, { status: 400 });
+  }
   const filters: RecapFilters = {
-    dateFrom: searchParams.get("dateFrom") ?? undefined,
-    dateTo: searchParams.get("dateTo") ?? undefined,
+    dateFrom,
+    dateTo,
     type: searchParams.get("type") ?? undefined,
     category: searchParams.get("category") ?? undefined,
     status: searchParams.get("status") ?? undefined,

@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { getCategories, getRecap } from "@/lib/data";
 import { CAMPUSES, ITEM_LABEL, MODERATION_LABEL } from "@/lib/constants";
-import { formatDate, formatShortDate, todayISO } from "@/lib/format";
+import { formatDate, formatShortDate, isValidDateRange, todayISO } from "@/lib/format";
 import { PageHeader, Pagination } from "@/components/ui/navigation";
 import { StatusBadge } from "@/components/ui/badge";
+import { Alert } from "@/components/ui/feedback";
 import { ExportButtons } from "@/components/admin/export-buttons";
 import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Rekapitulasi & ekspor" };
+
+const DATE_RANGE_ERROR = "Rentang tanggal tidak valid.";
 
 type Search = {
   dateFrom?: string;
@@ -23,34 +26,49 @@ type Search = {
 export default async function RecapPage({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
   const today = todayISO();
-  const dateFrom = sp.dateFrom ?? `${today.slice(0, 8)}01`;
-  const dateTo = sp.dateTo ?? today;
+  // Saat halaman pertama kali dibuka (tanpa parameter tanggal), pakai periode bulan berjalan.
+  // Jika form dikirim, kedua tanggal wajib diisi dan rentangnya harus valid.
+  const hasDateParams = "dateFrom" in sp || "dateTo" in sp;
+  const dateFrom = hasDateParams ? (sp.dateFrom ?? "").trim() : `${today.slice(0, 8)}01`;
+  const dateTo = hasDateParams ? (sp.dateTo ?? "").trim() : today;
+  const dateError = isValidDateRange(dateFrom, dateTo) ? null : DATE_RANGE_ERROR;
   const page = Math.max(1, Number(sp.page ?? 1) || 1);
 
-  const [categories, data] = await Promise.all([
+  const [categories, rawData] = await Promise.all([
     getCategories(),
-    getRecap({
-      dateFrom,
-      dateTo,
-      type: sp.type,
-      category: sp.category,
-      status: sp.status,
-      campus: sp.campus,
-      moderation: sp.moderation,
-      page,
-      perPage: 10,
-    }),
+    dateError
+      ? Promise.resolve(null)
+      : getRecap({
+          dateFrom,
+          dateTo,
+          type: sp.type,
+          category: sp.category,
+          status: sp.status,
+          campus: sp.campus,
+          moderation: sp.moderation,
+          page,
+          perPage: 10,
+        }),
   ]);
+  const data = rawData ?? {
+    reports: [],
+    total: 0,
+    page: 1,
+    totalPages: 0,
+    stats: { total: 0, returned: 0, active: 0, pending: 0, found: 0, lost: 0 },
+  };
 
   const exportQuery = new URLSearchParams();
-  Object.entries({ dateFrom, dateTo, type: sp.type, category: sp.category, status: sp.status, campus: sp.campus, moderation: sp.moderation }).forEach(([k, v]) => {
-    if (v) exportQuery.set(k, v);
-  });
+  if (!dateError) {
+    Object.entries({ dateFrom, dateTo, type: sp.type, category: sp.category, status: sp.status, campus: sp.campus, moderation: sp.moderation }).forEach(([k, v]) => {
+      if (v) exportQuery.set(k, v);
+    });
+  }
   const csvUrl = `/api/export?format=csv&${exportQuery.toString()}`;
   const xlsxUrl = `/api/export?format=xlsx&${exportQuery.toString()}`;
   const printUrl = `/admin/rekap/print?${exportQuery.toString()}`;
 
-  const periodLabel = `${formatDate(dateFrom)} – ${formatDate(dateTo)}`;
+  const periodLabel = dateError ? "—" : `${formatDate(dateFrom)} – ${formatDate(dateTo)}`;
 
   function href(nextPage: number) {
     const params = new URLSearchParams(exportQuery.toString());
@@ -62,15 +80,21 @@ export default async function RecapPage({ searchParams }: { searchParams: Promis
     <div className="animate-fade-up">
       <PageHeader
         title="Rekapitulasi & ekspor"
-        description={`Laporan lintas kampus • Periode ${periodLabel}`}
+        description={
+          dateError
+            ? "Perbaiki rentang tanggal untuk menampilkan rekapitulasi."
+            : `Laporan lintas kampus • Periode ${periodLabel}`
+        }
         action={
-          <ExportButtons
-            csvUrl={csvUrl}
-            xlsxUrl={xlsxUrl}
-            printUrl={printUrl}
-            count={data.total}
-            periodLabel={periodLabel}
-          />
+          dateError ? undefined : (
+            <ExportButtons
+              csvUrl={csvUrl}
+              xlsxUrl={xlsxUrl}
+              printUrl={printUrl}
+              count={data.total}
+              periodLabel={periodLabel}
+            />
+          )
         }
       />
 
@@ -132,6 +156,10 @@ export default async function RecapPage({ searchParams }: { searchParams: Promis
         </div>
       </form>
 
+      {dateError ? <Alert tone="red" className="mt-4">{dateError}</Alert> : null}
+
+      {!dateError ? (
+        <>
       <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           { label: "Total laporan", value: data.stats.total, tone: "text-navy" },
@@ -192,6 +220,8 @@ export default async function RecapPage({ searchParams }: { searchParams: Promis
         Ekspor mengikuti filter aktif. Data kontak &amp; jawaban verifikasi tidak disertakan. Setiap
         ekspor tercatat di audit.
       </div>
+        </>
+      ) : null}
     </div>
   );
 }

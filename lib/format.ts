@@ -127,6 +127,16 @@ export function todayISO(): string {
   }).format(new Date());
 }
 
+export function isValidISODate(value: string | null | undefined): boolean {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+export function isValidDateRange(dateFrom: string, dateTo: string): boolean {
+  return isValidISODate(dateFrom) && isValidISODate(dateTo) && dateFrom <= dateTo;
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;

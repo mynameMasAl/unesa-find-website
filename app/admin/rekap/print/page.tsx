@@ -1,6 +1,6 @@
 import { getRecap } from "@/lib/data";
 import { ITEM_LABEL, MODERATION_LABEL } from "@/lib/constants";
-import { formatDate, formatDateTimeWIB, todayISO } from "@/lib/format";
+import { formatDate, formatDateTimeWIB, isValidDateRange, todayISO } from "@/lib/format";
 import { PrintButton } from "@/components/admin/print-button";
 
 export const metadata = { title: "Cetak rekap" };
@@ -20,8 +20,20 @@ export default async function RecapPrintPage({
 }) {
   const sp = await searchParams;
   const today = todayISO();
-  const dateFrom = sp.dateFrom ?? `${today.slice(0, 8)}01`;
-  const dateTo = sp.dateTo ?? today;
+  const hasDateParams = "dateFrom" in sp || "dateTo" in sp;
+  const dateFrom = hasDateParams ? (sp.dateFrom ?? "").trim() : `${today.slice(0, 8)}01`;
+  const dateTo = hasDateParams ? (sp.dateTo ?? "").trim() : today;
+
+  if (!isValidDateRange(dateFrom, dateTo)) {
+    return (
+      <div className="mx-auto max-w-4xl bg-white p-6">
+        <h1 className="text-[20px] font-bold text-navy">Rekapitulasi laporan barang</h1>
+        <p className="mt-2 rounded-xl bg-redLight px-4 py-3 text-[13px] text-red">
+          Rentang tanggal tidak valid.
+        </p>
+      </div>
+    );
+  }
 
   const { reports, total } = await getRecap({
     ...sp,

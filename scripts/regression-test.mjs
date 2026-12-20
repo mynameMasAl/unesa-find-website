@@ -114,6 +114,47 @@ try {
     await page.getByRole("button", { name: "Batal" }).click();
     await ctx.close();
   }
+
+  // ---------- 3. Rekapitulasi: validasi rentang tanggal & modal ekspor ----------
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(e.message));
+
+    await page.goto(`${base}/login`, { waitUntil: "networkidle" });
+    await page.fill('input[name="email"]', "admin@unesa.ac.id");
+    await page.fill('input[name="password"]', "Demo123!");
+    await page.click('button[type="submit"]');
+    await page.waitForURL((u) => u.pathname.startsWith("/admin"), { timeout: 30000 });
+
+    async function applyRange(from, to) {
+      await page.goto(`${base}/admin/rekap`, { waitUntil: "networkidle" });
+      await page.locator('input[name="dateFrom"]').fill(from);
+      await page.locator('input[name="dateTo"]').fill(to);
+      await page.getByRole("button", { name: "Terapkan filter" }).click();
+      await page.waitForURL(/\/admin\/rekap\?/, { timeout: 15000 });
+      await page.waitForLoadState("networkidle");
+      return page.locator("body").innerText();
+    }
+
+    ok((await applyRange("2026-12-25", "2026-12-20")).includes("Rentang tanggal tidak valid."), "Rekap: tanggal awal masa depan + akhir hari ini ditolak");
+    ok((await applyRange("", "2026-12-20")).includes("Rentang tanggal tidak valid."), "Rekap: tanggal awal kosong ditolak");
+    ok((await applyRange("2026-12-20", "")).includes("Rentang tanggal tidak valid."), "Rekap: tanggal akhir kosong ditolak");
+    const validBody = await applyRange("2026-12-01", "2026-12-20");
+    ok(!validBody.includes("Rentang tanggal tidak valid.") && validBody.includes("Pratinjau data laporan"), "Rekap: rentang tanggal valid tetap berfungsi");
+
+    await page.goto(`${base}/admin/rekap`, { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Ekspor PDF", exact: true }).click();
+    const dialog = page.locator('[role="dialog"]');
+    await dialog.waitFor({ timeout: 10000 });
+    await page.waitForTimeout(300);
+    const box = await dialog.boundingBox();
+    const vp = await page.evaluate(() => ({ ih: window.innerHeight, iw: window.innerWidth }));
+    ok(box && box.x >= -1 && box.y >= -1 && box.x + box.width <= vp.iw + 1 && box.y + box.height <= vp.ih + 1, "Modal ekspor terlihat penuh di viewport 1280x720");
+    await page.keyboard.press("Escape");
+    await dialog.waitFor({ state: "detached", timeout: 5000 });
+    await ctx.close();
+  }
 } finally {
   if (createdClaim) {
     await fetch(`http://127.0.0.1:54321/rest/v1/claims?id=eq.${mismatchClaimId}`, {

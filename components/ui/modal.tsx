@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
 export function Modal({
@@ -36,11 +37,11 @@ export function Modal({
 
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center bg-navy/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-6">
+  const content = (
+    <div className="fixed inset-0 z-[90] flex items-end justify-center overflow-y-auto bg-navy/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-6">
       <div
         className={cn(
-          "w-full max-w-lg rounded-t-2xl bg-white p-5 shadow-float animate-fade-up sm:rounded-2xl sm:p-6",
+          "max-h-[calc(100dvh-0.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-5 shadow-float animate-fade-up sm:max-h-[calc(100dvh-3rem)] sm:rounded-2xl sm:p-6",
           className,
         )}
         role="dialog"
@@ -66,4 +67,9 @@ export function Modal({
       </div>
     </div>
   );
+
+  // Render lewat portal agar modal selalu menempel ke viewport, bukan ke
+  // elemen ber-transform (mis. wrapper animate-fade-up) yang membuatnya terpotong.
+  if (typeof document === "undefined") return null;
+  return createPortal(content, document.body);
 }
