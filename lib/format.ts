@@ -133,8 +133,13 @@ export function isValidISODate(value: string | null | undefined): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-export function isValidDateRange(dateFrom: string, dateTo: string): boolean {
-  return isValidISODate(dateFrom) && isValidISODate(dateTo) && dateFrom <= dateTo;
+export function isValidDateRange(dateFrom: string, dateTo: string, maxDate = todayISO()): boolean {
+  return (
+    isValidISODate(dateFrom) &&
+    isValidISODate(dateTo) &&
+    dateFrom <= dateTo &&
+    dateTo <= maxDate
+  );
 }
 
 export function formatBytes(bytes: number): string {

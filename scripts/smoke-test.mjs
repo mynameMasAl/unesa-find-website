@@ -28,7 +28,7 @@ async function login(page, email) {
   const page = await context.newPage();
   await login(page, "admin@unesa.ac.id");
 
-  const csv = await page.request.get(`${base}/api/export?format=csv&dateFrom=2026-12-01&dateTo=2026-12-31`);
+  const csv = await page.request.get(`${base}/api/export?format=csv&dateFrom=2026-12-01&dateTo=2026-12-20`);
   const csvText = await csv.text();
   ok(csv.status() === 200, "Ekspor CSV mengembalikan 200");
   ok(csvText.includes("ID Laporan") && csvText.includes("Dompet kulit hitam"), "Isi CSV memuat kolom dan data laporan");
@@ -36,14 +36,14 @@ async function login(page, email) {
   ok(!csvText.includes("Ada jahitan kecil"), "CSV tidak memuat jawaban verifikasi rahasia");
   ok((csv.headers()["content-disposition"] ?? "").includes(".csv"), "Header unduhan CSV benar");
 
-  const xlsx = await page.request.get(`${base}/api/export?format=xlsx&dateFrom=2026-12-01&dateTo=2026-12-31`);
+  const xlsx = await page.request.get(`${base}/api/export?format=xlsx&dateFrom=2026-12-01&dateTo=2026-12-20`);
   ok(xlsx.status() === 200, "Ekspor Excel mengembalikan 200");
   ok(
     (xlsx.headers()["content-type"] ?? "").includes("spreadsheetml"),
     "Content-type Excel benar",
   );
 
-  const print = await page.goto(`${base}/admin/rekap/print?dateFrom=2026-12-01&dateTo=2026-12-31`, {
+  const print = await page.goto(`${base}/admin/rekap/print?dateFrom=2026-12-01&dateTo=2026-12-20`, {
     waitUntil: "networkidle",
   });
   ok(print.status() === 200, "Halaman cetak PDF dapat dibuka");

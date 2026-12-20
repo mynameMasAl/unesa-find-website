@@ -89,7 +89,10 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         title="Katalog barang"
         description="Katalog terpusat barang hilang dan temuan civitas UNESA. Data pribadi tidak ditampilkan."
         action={
-          <Link href="/lapor/hilang" className={buttonStyles({ size: "lg" })}>
+          <Link
+            href={type === "lost" ? "/lapor/hilang" : "/lapor/temuan"}
+            className={buttonStyles({ size: "lg" })}
+          >
             <Plus className="h-4 w-4" /> Lapor barang
           </Link>
         }

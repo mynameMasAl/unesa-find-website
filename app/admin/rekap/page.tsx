@@ -98,13 +98,13 @@ export default async function RecapPage({ searchParams }: { searchParams: Promis
         }
       />
 
-      <form action="/admin/rekap" className="mt-4 rounded-2xl border border-line bg-white p-4">
+      <form action="/admin/rekap" noValidate className="mt-4 rounded-2xl border border-line bg-white p-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="label text-[11px]">Periode</label>
             <div className="flex gap-1.5">
-              <input type="date" name="dateFrom" defaultValue={dateFrom} className="select-base h-10 px-2 text-[12px]" />
-              <input type="date" name="dateTo" defaultValue={dateTo} className="select-base h-10 px-2 text-[12px]" />
+              <input type="date" name="dateFrom" defaultValue={dateFrom} max={today} className="select-base h-10 px-2 text-[12px]" aria-label="Tanggal awal" />
+              <input type="date" name="dateTo" defaultValue={dateTo} max={today} className="select-base h-10 px-2 text-[12px]" aria-label="Tanggal akhir" />
             </div>
           </div>
           <div>

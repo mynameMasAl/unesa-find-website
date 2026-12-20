@@ -63,7 +63,7 @@ export function CatalogFilterBar({
             type="date"
             name="date"
             defaultValue={value.date}
-            className="select-base h-11 text-[13px] lg:w-[145px]"
+            className="select-base h-11 px-3 text-[13px] lg:w-[168px]"
             aria-label="Tanggal kejadian"
           />
           <select name="campus" defaultValue={value.campus ?? ""} className="select-base h-11 lg:w-[140px]" aria-label="Kampus">

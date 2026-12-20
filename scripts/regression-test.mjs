@@ -75,6 +75,16 @@ try {
     await page.waitForTimeout(300);
     ok((await page.locator('select[name="category"]').inputValue()) === "", "Hapus satu chip mengosongkan dropdown terkait");
     ok((await page.locator('select[name="campus"]').inputValue()) === "Kampus Ketintang", "Filter lain tetap terisi saat satu chip dihapus");
+
+    const dateStyle = await page.locator('input[name="date"]').evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { width: el.getBoundingClientRect().width, paddingRight: parseFloat(cs.paddingRight) };
+    });
+    ok(dateStyle.width >= 165 && dateStyle.paddingRight <= 16, "Input tanggal katalog cukup lebar dan tidak tertindih ikon");
+    await page.goto(`${base}/katalog`, { waitUntil: "networkidle" });
+    ok((await page.getByRole("link", { name: /Lapor barang/ }).first().getAttribute("href")) === "/lapor/temuan", "Tab temuan: Lapor barang mengarah ke form temuan");
+    await page.goto(`${base}/katalog?tab=hilang`, { waitUntil: "networkidle" });
+    ok((await page.getByRole("link", { name: /Lapor barang/ }).first().getAttribute("href")) === "/lapor/hilang", "Tab hilang: Lapor barang mengarah ke form hilang");
     await ctx.close();
   }
 
@@ -126,6 +136,11 @@ try {
     await page.fill('input[name="password"]', "Demo123!");
     await page.click('button[type="submit"]');
     await page.waitForURL((u) => u.pathname.startsWith("/admin"), { timeout: 30000 });
+
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    await page.goto(`${base}/admin/rekap`, { waitUntil: "networkidle" });
+    ok((await page.locator('input[name="dateFrom"]').getAttribute("max")) === today, "Rekap: tanggal awal dibatasi maksimal hari ini");
+    ok((await page.locator('input[name="dateTo"]').getAttribute("max")) === today, "Rekap: tanggal akhir dibatasi maksimal hari ini");
 
     async function applyRange(from, to) {
       await page.goto(`${base}/admin/rekap`, { waitUntil: "networkidle" });
