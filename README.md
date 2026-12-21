@@ -395,7 +395,7 @@ Ringkasan cakupan:
 
 | Script | Cakupan utama |
 |---|---|
-| `test:regression` | Reset filter katalog (dropdown & tanggal), lebar input tanggal, tombol Lapor barang per tab, detail barang hilang → form temuan, tombol Riwayat aktivitas di beranda, penilaian kecocokan klaim (cocok/tidak cocok), validasi rentang tanggal rekap, tampilan modal ekspor di viewport 1280×720 |
+| `test:regression` | Reset filter katalog (dropdown & tanggal), lebar input tanggal, tombol Lapor barang per tab, detail barang hilang → form temuan, tombol Riwayat aktivitas di beranda, laporan temuan hari ini di dasbor security (meski tanggal kejadian kemarin), penilaian kecocokan klaim (cocok/tidak cocok), validasi rentang tanggal rekap, tampilan modal ekspor di viewport 1280×720 |
 | `test:smoke` | Ekspor CSV/Excel, halaman cetak PDF, privasi data katalog/CSV, RBAC admin/security/mahasiswa, timeline klaim, form mobile tanpa overflow |
 | `test:full:a` | Alur publik, login/logout, RBAC, registrasi email kampus (redirect ke login), lapor temuan, upload foto, moderasi admin, matching + rekomendasi, filter rekap, dialog ekspor, audit |
 | `test:full:b` | Input temuan cepat, approval admin, klaim dengan bukti privat (signed URL), verifikasi & keputusan klaim, serah terima, penolakan klaim, laporan dengan penemu (`with_finder`), notifikasi, overflow mobile |

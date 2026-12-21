@@ -116,7 +116,10 @@ export default async function SecurityDashboard({
                 <Link key={item.id} href={`/security/inventaris?item=${item.id}`} className="flex items-center gap-3 rounded-lg px-1 py-1.5 hover:bg-bg">
                   <span className="text-[11px] font-semibold text-muted">{formatClockWIB(item.created_at)}</span>
                   <span className="min-w-0 flex-1 truncate text-[12px] text-navy">{item.title}</span>
-                  <span className="text-[11px] text-muted">{item.storage_location ?? "—"}</span>
+                  <span className="text-[11px] text-muted">
+                    {item.storage_location ??
+                      (item.item_status === "with_finder" ? "Dengan penemu" : "—")}
+                  </span>
                 </Link>
               ))
             ) : (

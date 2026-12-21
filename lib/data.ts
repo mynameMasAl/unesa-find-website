@@ -346,12 +346,22 @@ export async function getClaimQueue() {
 export async function getSecurityDashboard() {
   const supabase = await createClient();
   const today = todayISO();
+  // "Barang masuk hari ini" mengikuti waktu laporan dibuat (zona WIB), bukan tanggal kejadian barang.
+  const startOfDay = `${today}T00:00:00+07:00`;
+  const endOfDay = `${today}T23:59:59.999+07:00`;
   const calls = await Promise.all([
     supabase.from("reports").select("id", { count: "exact", head: true }).eq("type", "found").eq("item_status", "stored"),
     supabase.from("reports").select("id", { count: "exact", head: true }).eq("type", "found").eq("item_status", "claimed"),
     supabase.from("reports").select("id", { count: "exact", head: true }).eq("type", "found").eq("item_status", "returned"),
     supabase.from("claims").select("id", { count: "exact", head: true }).eq("status", "pending"),
-    supabase.from("reports").select("*").eq("type", "found").eq("event_date", today).order("created_at", { ascending: false }).limit(5),
+    supabase
+      .from("reports")
+      .select("*")
+      .eq("type", "found")
+      .gte("created_at", startOfDay)
+      .lte("created_at", endOfDay)
+      .order("created_at", { ascending: false })
+      .limit(5),
     getClaimQueue(),
   ]);
   return {

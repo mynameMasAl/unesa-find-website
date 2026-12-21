@@ -26,9 +26,45 @@ const ok = (cond, msg) => {
 
 const stamp = Date.now().toString().slice(-6);
 const mismatchClaimId = `00000000-0000-4000-9000-${stamp.padStart(12, "0")}`;
+const dashboardReportId = `00000000-0000-4000-8000-${stamp.padStart(12, "0")}`;
+const dashboardTitle = `Botol uji dashboard ${stamp}`;
+const todayWIB = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+const yesterdayWIB = (() => {
+  const d = new Date(`${todayWIB}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+})();
 let createdClaim = false;
+let createdDashboardReport = false;
 
 try {
+  // Laporan temuan yang dibuat hari ini dengan tanggal kejadian kemarin.
+  const reportRes = await fetch("http://127.0.0.1:54321/rest/v1/reports", {
+    method: "POST",
+    headers: restHeaders,
+    body: JSON.stringify({
+      id: dashboardReportId,
+      reporter_id: "11111111-1111-4111-8111-111111111111",
+      reporter_display: "R. A.",
+      type: "found",
+      title: dashboardTitle,
+      brand: "Uji",
+      description: "Botol minum biru temuan diuji untuk daftar barang masuk hari ini.",
+      category_id: 2,
+      campus: "Kampus Ketintang",
+      location_detail: "Meja uji dashboard",
+      event_date: yesterdayWIB,
+      event_time: "10:00:00",
+      photo_url: "/images/items/bottle.jpg",
+      moderation_status: "pending",
+      item_status: "stored",
+      storage_location: "Pos Security Ketintang • C-05",
+      verification_question: "Apa warna tutup botol?",
+    }),
+  });
+  if (!reportRes.ok) throw new Error(`Gagal membuat laporan uji dashboard: ${reportRes.status} ${await reportRes.text()}`);
+  createdDashboardReport = true;
+
   // Klaim dengan jawaban acuan berbeda dan bukti foto yang berbeda dari foto barang.
   const insertRes = await fetch("http://127.0.0.1:54321/rest/v1/claims", {
     method: "POST",
@@ -107,6 +143,11 @@ try {
     await page.click('button[type="submit"]');
     await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 30000 });
 
+    await page.goto(`${base}/security`, { waitUntil: "networkidle" });
+    const dashboardBody = await page.locator("body").innerText();
+    ok(dashboardBody.includes(dashboardTitle), "Dasbor security menampilkan laporan temuan hari ini meski tanggal kejadian kemarin");
+    ok(dashboardBody.includes("C-05"), "Lokasi penyimpanan laporan baru tampil di barang masuk hari ini");
+
     // Klaim tidak cocok
     await page.goto(`${base}/security/klaim/${mismatchClaimId}`, { waitUntil: "networkidle" });
     let body = await page.locator("body").innerText();
@@ -180,6 +221,12 @@ try {
 } finally {
   if (createdClaim) {
     await fetch(`http://127.0.0.1:54321/rest/v1/claims?id=eq.${mismatchClaimId}`, {
+      method: "DELETE",
+      headers: restHeaders,
+    }).catch(() => {});
+  }
+  if (createdDashboardReport) {
+    await fetch(`http://127.0.0.1:54321/rest/v1/reports?id=eq.${dashboardReportId}`, {
       method: "DELETE",
       headers: restHeaders,
     }).catch(() => {});
