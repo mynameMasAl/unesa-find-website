@@ -155,6 +155,7 @@ supabase/
   seed.sql             data demo (hanya untuk lokal)
 scripts/               regression, smoke, e2e, full test A/B, visual, flow check
 docs/
+  ARSITEKTUR_SUPABASE.md
   ERD.md
   DATABASE_RELATIONAL_DIAGRAM.md
   USE_CASE_DIAGRAM.md
@@ -171,6 +172,7 @@ docs/
 
 | Dokumen | Isi | File |
 |---|---|---|
+| **Arsitektur Sistem (Supabase) v1.0** | Arsitektur Auth, Postgres/RLS/RPC, Storage, integrasi Next.js/Vercel, sequence diagram alur data, keamanan, performa, runbook operasional | [`docs/ARSITEKTUR_SUPABASE.md`](docs/ARSITEKTUR_SUPABASE.md) |
 | **ERD** | ERD Mermaid, kamus data 12 tabel, enum, RPC/trigger/RLS, storage, DBML siap dbdiagram.io | [`docs/ERD.md`](docs/ERD.md) |
 | **Database Relational Diagram** | Diagram relasi inti & lengkap, kardinalitas, aturan hapus, constraint/index, normalisasi, contoh SQL | [`docs/DATABASE_RELATIONAL_DIAGRAM.md`](docs/DATABASE_RELATIONAL_DIAGRAM.md) |
 | **Use Case Diagram** | Use case PlantUML + Mermaid, 28 use case + skenario, matriks hak akses, include/extend | [`docs/USE_CASE_DIAGRAM.md`](docs/USE_CASE_DIAGRAM.md) |
